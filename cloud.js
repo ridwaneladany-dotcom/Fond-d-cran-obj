@@ -124,6 +124,16 @@ module.exports = function cloud({ db, loadData, log }) {
     if (!j.ok) throw new Error(j.description || `HTTP ${r.status}`);
     return j.result;
   }
+  // Photo du bot (Bot API 9.4 : setMyProfilePhoto, JPG uniquement)
+  async function botPhoto(token) {
+    const f = path.join(__dirname, 'app', 'icone', 'avatar-telegram.jpg');
+    const fd = new FormData();
+    fd.append('photo', JSON.stringify({ type: 'static', photo: 'attach://pic' }));
+    fd.append('pic', new Blob([fs.readFileSync(f)], { type: 'image/jpeg' }), 'avatar.jpg');
+    await tg('setMyProfilePhoto', fd, token);
+    setS('tg_photo', 1);
+    return { ok: true };
+  }
   async function connect(token) {
     token = String(token || (tgConf() || {}).token || '').trim();
     if (!/^\d+:[\w-]{20,}$/.test(token)) throw new Error("Ce n'est pas un jeton Telegram valide (format 123456:ABC…)");
@@ -131,6 +141,7 @@ module.exports = function cloud({ db, loadData, log }) {
     const ups = await tg('getUpdates', { limit: 50 }, token);
     const chat = [...ups].reverse().map((u) => (u.message || u.my_chat_member || {}).chat).find((c) => c && c.type === 'private');
     setS('telegram', { token, chatId: chat ? chat.id : null, username: me.username, name: chat ? chat.first_name : null });
+    if (!getS('tg_photo', null)) botPhoto(token).catch((e) => log('photo du bot : ' + e.message));
     if (!chat) return { ok: false, needStart: true, username: me.username };
     await tg('sendMessage', { chat_id: chat.id, parse_mode: 'HTML', text: `✅ <b>Objectifs est connecté.</b>\nTu recevras ton récap chaque dimanche à ${WEEKLY_HOUR} h, et ta sauvegarde complète une fois par mois.` });
     errors.telegram = null;
@@ -200,7 +211,7 @@ module.exports = function cloud({ db, loadData, log }) {
         weeklyLast: getS('weekly_last', null), schedule: `chaque dimanche à ${WEEKLY_HOUR} h`,
       };
     },
-    connect,
+    connect, botPhoto: () => botPhoto(),
     disconnect() { db.prepare("DELETE FROM settings WHERE key = 'telegram'").run(); errors.telegram = null; },
     backupNow: () => syncLatest(),
     async sendNow() { const monday = addDays(localISO(), -((new Date().getDay() + 6) % 7)); await weekly(monday, { force: true }); },

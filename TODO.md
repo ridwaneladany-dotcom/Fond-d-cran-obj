@@ -25,7 +25,7 @@ Tout passe par le bot, et chaque action est reprise dans l'app et sur le fond d'
 - [x] Fin d'année : même chose pour l'année
 - [x] Anniversaire : message spécial (voir plus haut)
 - [x] Sécurité : le bot ne répond qu'à ton compte Telegram
-- [ ] Photo du bot : `/setuserpic` chez @BotFather avec `app/icone/avatar-telegram.png` (**à faire par toi**)
+- [x] Photo du bot : posée automatiquement par l'app (Bot API `setMyProfilePhoto`, `app/icone/avatar-telegram.jpg`)
 
 ## 3. Préparer le projet pour Cloudflare (PC éteint = le bot marche quand même)
 - [x] Worker Cloudflare qui fait tourner le bot (webhook Telegram + rappels programmés)
@@ -36,4 +36,5 @@ Tout passe par le bot, et chaque action est reprise dans l'app et sur le fond d'
 
 ## 4. GitHub
 - [x] Projet poussé sur github.com/ridwaneladany-dotcom/Fond-d-cran-obj (sans tes données ni secrets)
-- [ ] Tu déploies sur Cloudflare en suivant [CLOUDFLARE.md](CLOUDFLARE.md), puis tu cliques Connecter dans l'app
+- [x] Déployé sur Cloudflare et connecté : le bot tourne chez Cloudflare, synchro PC ↔ Telegram vérifiée
+- [x] Épingle de la barre des tâches : les raccourcis portent l'identifiant de la fenêtre (`MSEdge.localhost_/`), donc icône 1M et nom Objectifs

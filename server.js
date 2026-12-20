@@ -363,6 +363,7 @@ const server = http.createServer((req, res) => {
         else if (action === 'disconnect') cloud.disconnect();
         else if (action === 'backup') out = { ok: cloud.backupNow() };
         else if (action === 'send') await cloud.sendNow();
+        else if (action === 'botphoto') out = await cloud.botPhoto();
         else if (action === 'evening') { bot.setEvening(j.hour); cfsync.afterLocalSave(); }
         else if (action === 'cfkey') out = cfsync.newKey();
         else if (action === 'cfreveal') out = cfsync.revealKey();
