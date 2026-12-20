@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Icônes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0b0b0e; color: #f5f5f7; font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; padding: 48px 64px 80px; width: 1920px; }
+  h1 { font-family: "Segoe UI Variable Display", sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+  .sub { color: rgba(235, 235, 245, .6); margin-top: 6px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; margin-top: 36px; }
+  .card { background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); border-radius: 22px; padding: 26px 20px 22px; text-align: center; }
+  .card .big { display: flex; justify-content: center; }
+  .card h3 { font-size: 18px; font-weight: 700; margin-top: 18px; }
+  .card h3 em { font-style: normal; color: #ffb340; margin-right: 8px; }
+  .card p { color: rgba(235, 235, 245, .6); font-size: 13.5px; margin-top: 6px; line-height: 1.45; min-height: 40px; }
+  .card .sizes { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin-top: 16px; }
+  .rec { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 700; color: #1a1000; background: #ffb340; padding: 3px 10px; border-radius: 99px; }
+  h2 { font-family: "Segoe UI Variable Display", sans-serif; font-size: 22px; font-weight: 600; margin: 46px 0 14px; }
+  .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .bar { border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); }
+  .bar .wall { height: 70px; background: linear-gradient(120deg, #3a2410, #120c1c 60%, #0b1022); }
+  .bar .tb { height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; zoom: 2; }
+  .bar.dark .tb { background: rgba(32, 32, 32, .96); }
+  .bar.light .tb { background: rgba(243, 243, 243, .96); }
+  .bt { width: 40px; height: 40px; border-radius: 4px; display: grid; place-items: center; position: relative; }
+  .bt.on::after { content: ""; position: absolute; bottom: 2px; width: 6px; height: 3px; border-radius: 2px; background: #9a9a9a; }
+  .bt.me { background: rgba(255, 255, 255, .06); }
+  .light .bt.me { background: rgba(0, 0, 0, .05); }
+  .bt i { display: block; width: 24px; height: 24px; }
+  .label { font-size: 13px; color: rgba(235, 235, 245, .55); padding: 10px 14px; background: #141418; }
+  .label b { color: #ffb340; }
+</style></head>
+<body>
+<h1>Icône de l'app — 6 propositions</h1>
+<div class="sub">Sur ta barre des tâches, l'icône fait 24 pixels. Elle doit se voir d'un coup d'œil : un fond coloré plein et un « 1M » très épais.</div>
+<div class="grid" id="grid"></div>
+<h2>Sur ta barre des tâches (taille réelle ×2)</h2>
+<div id="bars"></div>
+<script>
+  // chaque proposition : une fonction qui renvoie le SVG (viewBox 0 0 256 256)
+  const T = (fill, opts = {}) => `<text x="${opts.x ?? 128}" y="${opts.y ?? 172}" text-anchor="middle" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-weight="900" font-size="${opts.fs ?? 132}" letter-spacing="${opts.ls ?? -10}" fill="${fill}"${opts.stroke ? ` stroke="${opts.stroke}" stroke-width="${opts.sw}"` : ''}>1M</text>`;
+  const P = [
+    { k: 'A', name: 'Lingot d\'or', d: 'Fond doré plein, « 1M » noir. Le plus lisible, et il garde l\'esprit de l\'app.', rec: true,
+      svg: `<defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ffb340"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>
+        <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#gA)"/><rect x="8" y="8" width="240" height="120" rx="56" fill="#fff" opacity=".12"/>${T('#140c00')}` },
+    { k: 'B', name: 'Orange vif', d: 'Orange franc, « 1M » blanc. Très visible, ressort même au milieu d\'autres icônes colorées.',
+      svg: `<defs><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa21a"/><stop offset="1" stop-color="#ff5a00"/></linearGradient></defs>
+        <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#gB)"/>${T('#fff')}` },
+    { k: 'C', name: 'Pièce', d: 'Une pièce d\'or ronde. La forme ronde la distingue des icônes carrées.',
+      svg: `<defs><radialGradient id="gC" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffc23d"/><stop offset="1" stop-color="#e07800"/></radialGradient></defs>
+        <circle cx="128" cy="128" r="120" fill="url(#gC)"/><circle cx="128" cy="128" r="98" fill="none" stroke="#a65a00" stroke-opacity=".45" stroke-width="7"/>${T('#5a2e00', { fs: 112, y: 166, ls: -8 })}` },
+    { k: 'D', name: 'Coucher de soleil', d: 'Dégradé rose → orange, comme ton fond d\'écran. Plus original, un peu moins sobre.',
+      svg: `<defs><linearGradient id="gD" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff375f"/><stop offset=".55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ffc23d"/></linearGradient></defs>
+        <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#gD)"/>${T('#fff')}` },
+    { k: 'E', name: 'Anneau', d: 'Fond noir, anneau doré de progression autour du « 1M ». Élégant, mais moins visible en petit.',
+      svg: `<rect x="8" y="8" width="240" height="240" rx="56" fill="#111"/><circle cx="128" cy="128" r="92" fill="none" stroke="#ffb340" stroke-opacity=".25" stroke-width="22"/>
+        <circle cx="128" cy="128" r="92" fill="none" stroke="#ffb340" stroke-width="22" stroke-linecap="round" stroke-dasharray="400 578" transform="rotate(-90 128 128)"/>${T('#fff', { fs: 88, y: 158, ls: -6 })}` },
+    { k: 'F', name: 'Blanc et or', d: 'Fond blanc, « 1M » doré cerclé de noir. Se détache très fort sur une barre sombre.',
+      svg: `<rect x="8" y="8" width="240" height="240" rx="56" fill="#fbfbfb"/>${T('#ff9f0a', { stroke: '#1a1000', sw: 6 })}` },
+    { k: 'Actuelle', name: 'Icône actuelle', d: 'Pour comparer : fond sombre, texte doré. Se perd sur une barre foncée.', cur: true,
+      img: '../icone/logo-256.png' },
+  ];
+  const icon = (p, size) => p.img ? `<img src="${p.img.replace('../', '')}" width="${size}" height="${size}">` : `<svg width="${size}" height="${size}" viewBox="0 0 256 256">${p.svg.replace(/id="g(\w)"/g, `id="g$1${size}"`).replace(/url\(#g(\w)\)/g, `url(#g$1${size})`)}</svg>`;
+  document.getElementById('grid').innerHTML = P.filter((p) => !p.cur).map((p) => `<div class="card"><div class="big">${icon(p, 128)}</div>
+    <h3><em>${p.k}</em>${p.name}</h3><p>${p.d}</p><div class="sizes">${icon(p, 48)}${icon(p, 32)}${icon(p, 24)}${icon(p, 16)}</div>${p.rec ? '<span class="rec">Mon choix</span>' : ''}</div>`).join('');
+  // fausses icônes voisines (formes neutres) pour juger le contraste
+  const others = ['#f0b400', '#4285f4', '#2aa1da', '#1a73e8', '#3b3b3b', '#0078d4', '#e8603c', '#ff5b8a', '#222', '#1e9e6a', '#d8262f'];
+  const dummy = (c, i) => `<span class="bt ${i % 3 === 0 ? 'on' : ''}"><i style="background:${c};border-radius:${i % 2 ? '50%' : '6px'}"></i></span>`;
+  const bar = (p, theme) => `<div class="bar ${theme}"><div class="label"><b>${p.k}</b> · ${p.name} — barre ${theme === 'dark' ? 'sombre (la tienne)' : 'claire'}</div><div class="tb">
+    ${others.slice(0, 7).map(dummy).join('')}<span class="bt me on">${icon(p, 24)}</span>${others.slice(7).map(dummy).join('')}</div></div>`;
+  document.getElementById('bars').innerHTML = P.map((p) => `<div class="bars">${bar(p, 'dark')}${bar(p, 'light')}</div>`).join('<div style="height:18px"></div>');
+</script>
+</body></html>

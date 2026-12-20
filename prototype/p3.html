@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>3 · Keynote</title>
+<script src="common.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(1000px 700px at 0% 0%, rgba(255, 140, 40, .26), transparent 65%),
+    radial-gradient(900px 700px at 100% 10%, rgba(255, 179, 64, .08), transparent 70%),
+    #060606; }
+  .a { position: absolute; }
+  .k { font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(235, 235, 245, .42); }
+  #hero { left: 150px; top: 88px; }
+  #hero .n { font-size: 230px; font-weight: 200; line-height: .95; letter-spacing: -.06em; margin-top: 4px; }
+  #hero .row { display: flex; align-items: flex-end; gap: 22px; }
+  #hero .l { padding-bottom: 34px; font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: rgba(255, 255, 255, .9); }
+  #hero .m { font-size: 72px; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; color: #ffb340; }
+
+  #money { left: 1100px; top: 96px; width: 670px; }
+  #money .v { font-size: 100px; font-weight: 200; letter-spacing: -.05em; line-height: 1; margin-top: 14px; }
+  #money .v span { color: rgba(235, 235, 245, .35); }
+  #money .o { font-size: 17px; color: rgba(235, 235, 245, .6); margin-top: 10px; }
+  #money .o b { color: #fff; font-weight: 600; }
+  #money svg { display: block; margin-top: 18px; }
+
+  #line1 { left: 150px; right: 150px; top: 490px; height: 1px; background: rgba(255, 255, 255, .1); }
+  #cal { left: 150px; top: 516px; }
+  #line2 { left: 150px; right: 150px; top: 678px; height: 1px; background: rgba(255, 255, 255, .1); }
+
+  #cols { left: 150px; right: 150px; top: 708px; height: 316px; display: grid; grid-template-columns: 1fr 1fr 1.15fr; }
+  .col { padding: 0 44px; border-left: 1px solid rgba(255, 255, 255, .1); overflow: hidden; }
+  .col:first-child { padding-left: 0; border-left: 0; }
+  .col .t1 { font-size: 30px; font-weight: 600; letter-spacing: -.025em; display: flex; justify-content: space-between; align-items: baseline; }
+  .col .t1 span { font-size: 15px; font-weight: 500; color: rgba(235, 235, 245, .45); letter-spacing: 0; }
+  .col .k { margin: 14px 0 4px; font-size: 11.5px; }
+  ul.pl li { display: flex; gap: 12px; align-items: baseline; font-size: 16px; line-height: 1.3; padding: 3px 0; }
+  ul.pl .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  ul.pl li.done .t { color: rgba(235, 235, 245, .34); }
+  .mk { flex: none; width: 14px; font-style: normal; color: rgba(235, 235, 245, .5); font-size: 13px; }
+  .mk::before { content: "○"; }
+  li.done .mk::before { content: "✓"; color: #ffb340; }
+  ul.obj .mk::before { content: "—"; color: #ffb340; }
+  ul.obj li.done .mk::before { content: "✓"; }
+  .pmore { font-size: 12.5px; color: rgba(235, 235, 245, .38); padding-left: 26px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt, year, month, today } = P;
+  const cv = P.curve(670, 150, 4);
+  const chart = `<svg width="670" height="150"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb340" stop-opacity=".32"/><stop offset="1" stop-color="#ffb340" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${cv.x0}" y1="${cv.y0}" x2="${cv.x1}" y2="${cv.y1}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 6" stroke-width="1.4"/>
+    <path d="${cv.area}" fill="url(#a)"/><path d="${cv.line}" fill="none" stroke="#ffb340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${cv.last[0]}" cy="${cv.last[1]}" r="5" fill="#ffb340"/></svg>`;
+  const plan = (o, sub) => `<div class="t1 d">${o.Name || o.key}<span>${sub}</span></div>
+    <div class="k">Objectifs</div>${P.items([{ text: 'Encaisser ' + fmt.compact(o.target) + ' — ' + fmt.compact(o.act) + ' faits', done: false }, ...o.objectives], 'obj')}
+    <div class="k">Grosses tâches · ${P.count(o.tasks)}</div>${P.items(o.tasks)}`;
+  document.getElementById('stage').innerHTML = `${P.grain(.06)}
+    <div class="a" id="hero"><div class="k">Objectif ${P.G.title} · 2027 – 2028</div>
+      <div class="row"><div class="n d tnum">${s.daysLeft}</div><div class="l d">jours<br>restants</div></div>
+      <div class="m d">${P.G.motto}</div></div>
+    <div class="a" id="money"><div class="k">Encaissé</div>
+      <div class="v d tnum">${fmt.num(s.achieved)}<span> €</span></div>
+      <div class="o"><b>${fmt.pct(s.pct, 1)}</b> du million · ${s.diff >= 0 ? `<b style="color:#30d158">${fmt.compact(s.diff)} d'avance</b>` : `<b style="color:#ff6961">${fmt.compact(-s.diff)} de retard</b>`} · ${fmt.money(s.perDay)} / jour</div>${chart}</div>
+    <div class="a" id="line1"></div>
+    <div class="a" id="cal">${P.calendar({ mode: 'strip', CX: 15.2, CY: 14.4, R: 4.7, fs: 12, initials: true, maxW: 1620 })}</div>
+    <div class="a" id="line2"></div>
+    <div class="a" id="cols">
+      <div class="col">${plan(year, `${year.daysLeft} jours`)}</div>
+      <div class="col">${plan(month, `encore ${month.daysLeft} jours`)}</div>
+      <div class="col"><div class="t1 d">Aujourd'hui<span>${P.count(today.tasks)}</span></div><div class="k">${today.label}</div>${P.items(today.tasks, 'task', 'keep')}</div>
+    </div>`;
+  P.stage(); addEventListener('resize', P.stage);
+  document.querySelectorAll('.col').forEach(P.fit);
+</script></body></html>

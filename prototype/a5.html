@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>E · Trois chiffres</title>
+<script src="common.js"></script><script src="kept.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(1100px 800px at 8% -10%, rgba(255, 140, 40, .38), transparent 65%),
+    radial-gradient(1000px 900px at 105% 0%, rgba(110, 70, 255, .24), transparent 65%),
+    radial-gradient(1200px 700px at 60% 115%, rgba(20, 100, 255, .16), transparent 70%),
+    #050507; }
+  .a { position: absolute; }
+  .cap0 { font-size: 16px; font-weight: 600; color: rgba(235, 235, 245, .62); }
+  .cap0 b { color: #fff; font-weight: 600; }
+  .gold { background: linear-gradient(100deg, #ffe2a8, #ffb340 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .white { background: linear-gradient(180deg, #fff 40%, rgba(255, 255, 255, .6)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(235, 235, 245, .45); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .late { background: rgba(255, 69, 58, .15); color: #ff6961; } .ahead { background: rgba(48, 209, 88, .15); color: #30d158; }
+
+  #hero { left: 150px; top: 96px; width: 780px; }
+  .num { display: flex; align-items: flex-end; gap: 18px; }
+  .num .n { font-size: 200px; font-weight: 300; line-height: .95; letter-spacing: -.055em; padding-right: 6px; }
+  .num .l { font-size: 30px; font-weight: 600; line-height: 1.05; padding-bottom: 28px; }
+  .motto { font-size: 66px; font-weight: 700; letter-spacing: -.035em; display: inline-block; padding-bottom: 6px; }
+  .line { position: relative; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .12); margin-top: 70px; }
+  .line i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffe08a, #ff9f0a); box-shadow: 0 0 14px rgba(255, 159, 10, .7); }
+  .line u { position: absolute; top: -6px; width: 2px; height: 15px; background: #fff; border-radius: 2px; }
+  .line .t0, .line .t1 { position: absolute; top: 14px; font-size: 12px; font-weight: 600; color: rgba(235, 235, 245, .45); }
+  .line .t1 { right: 0; }
+  .trio { display: grid; grid-template-columns: 1.25fr 1fr 1fr; margin-top: 58px; }
+  .trio div { padding-left: 22px; border-left: 1px solid rgba(255, 255, 255, .12); }
+  .trio div:first-child { padding-left: 0; border-left: 0; }
+  .trio b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+  .trio span { display: block; margin-top: 8px; font-size: 14.5px; color: rgba(235, 235, 245, .55); }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt } = P;
+  const st = s.diff >= 0 ? { c: 'ahead', t: '▲ ' + fmt.compact(s.diff) + " d'avance" } : { c: 'late', t: '▼ ' + fmt.compact(-s.diff) + ' de retard' };
+  const capTxt = `Objectif <b>${P.G.title}</b> · 2027 – 2028`;
+
+  document.getElementById('stage').innerHTML = P.grain(.08) + `
+    <div class="a" id="hero"><div class="cap0">${capTxt}</div>
+      <div class="num"><div class="n d tnum white">${s.daysLeft}</div><div class="l d">jours<br>restants</div></div>
+      <div class="motto d gold">${P.G.motto}</div>
+      <div class="line"><i style="width:${s.pct * 100}%"></i><u style="left:${s.timePct * 100}%"></u><span class="t0">0 €</span><span class="t1">1 M€</span></div>
+      <div class="trio">
+        <div><b class="d tnum">${fmt.money(s.achieved)}</b><span>encaissés · ${fmt.pct(s.pct, 1)}</span></div>
+        <div><b class="d tnum">${fmt.money(s.perDay)}</b><span>par jour à partir d'aujourd'hui</span></div>
+        <div><b class="d tnum" style="color:${s.diff >= 0 ? '#30d158' : '#ff6961'}">${s.diff >= 0 ? '+' : '−'}${fmt.compact(Math.abs(s.diff))}</b><span>par rapport au rythme</span></div>
+      </div></div>
+    ${P.kept()}`;
+  P.stage(); addEventListener('resize', P.stage); P.fitKept();
+</script></body></html>

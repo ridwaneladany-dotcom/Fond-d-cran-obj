@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>1 · Écran de verrouillage</title>
+<script src="common.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(900px 520px at 50% -8%, rgba(255, 150, 50, .30), transparent 70%),
+    radial-gradient(1200px 700px at 50% 120%, rgba(40, 80, 200, .22), transparent 70%),
+    #050507; }
+  .c { position: absolute; left: 0; right: 0; text-align: center; }
+  #cap { top: 92px; font-size: 16px; font-weight: 600; color: rgba(235, 235, 245, .6); letter-spacing: .02em; }
+  #cap b { color: #fff; font-weight: 600; }
+  #num { top: 118px; font-size: 250px; font-weight: 200; line-height: 1; letter-spacing: -.055em; background: linear-gradient(180deg, #fff 40%, rgba(255, 255, 255, .55)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #sub { top: 372px; font-size: 14px; font-weight: 700; letter-spacing: .22em; color: rgba(235, 235, 245, .5); }
+  #motto { top: 404px; font-size: 62px; font-weight: 700; letter-spacing: -.035em; }
+  #motto span { background: linear-gradient(100deg, #ffe2a8, #ffb340 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 6px; }
+
+  #money { top: 520px; }
+  #money .row { display: inline-flex; align-items: baseline; gap: 12px; }
+  #money .v { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+  #money .o { font-size: 17px; color: rgba(235, 235, 245, .5); }
+  .bar { position: relative; width: 620px; height: 4px; margin: 14px auto 0; border-radius: 4px; background: rgba(255, 255, 255, .12); }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #ffe08a, #ff9f0a); box-shadow: 0 0 12px rgba(255, 159, 10, .6); }
+  .bar u { position: absolute; top: -5px; width: 2px; height: 14px; border-radius: 2px; background: rgba(255, 255, 255, .8); }
+  #money .cap2 { margin-top: 11px; font-size: 14px; color: rgba(235, 235, 245, .55); }
+  #money .cap2 b { color: #ff6961; font-weight: 600; }
+
+  #cal { top: 640px; display: flex; justify-content: center; }
+
+  #cols { position: absolute; left: 230px; right: 230px; top: 818px; height: 210px; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .col { padding: 0 40px; overflow: hidden; border-left: 1px solid rgba(255, 255, 255, .09); }
+  .col:first-child { border-left: 0; }
+  .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffb340; margin-bottom: 8px; }
+  .h span { color: rgba(235, 235, 245, .4); letter-spacing: .02em; }
+  ul.pl li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; line-height: 1.3; padding: 4px 0; color: rgba(255, 255, 255, .92); }
+  ul.pl .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  ul.pl li.done .t { color: rgba(235, 235, 245, .36); text-decoration: line-through; text-decoration-color: rgba(235, 235, 245, .25); }
+  .mk { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 7px; background: rgba(255, 255, 255, .85); }
+  ul.obj .mk { border-radius: 2px; transform: rotate(45deg); background: #ffb340; }
+  li.done .mk { background: rgba(235, 235, 245, .3); }
+  .pmore { font-size: 12.5px; color: rgba(235, 235, 245, .38); padding: 2px 0 0 18px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt, year, month, today } = P;
+  document.getElementById('stage').innerHTML = `${P.grain(.07)}
+    <div class="c" id="cap">Objectif <b>${P.G.title}</b> · 2027 – 2028</div>
+    <div class="c d tnum" id="num">${s.daysLeft}</div>
+    <div class="c" id="sub">JOURS RESTANTS</div>
+    <div class="c d" id="motto"><span>${P.G.motto}</span></div>
+    <div class="c" id="money">
+      <div class="row"><span class="v d tnum">${fmt.money(s.achieved)}</span><span class="o">sur ${fmt.money(s.target)}</span></div>
+      <div class="bar"><i style="width:${s.pct * 100}%"></i><u style="left:calc(${s.timePct * 100}% - 1px)"></u></div>
+      <div class="cap2">${fmt.pct(s.pct, 1)} · ${s.diff >= 0 ? `<b style="color:#30d158">en avance de ${fmt.compact(s.diff)}</b>` : `<b>en retard de ${fmt.compact(-s.diff)}</b>`} · ${fmt.money(s.perDay)} / jour</div>
+    </div>
+    <div class="c" id="cal">${P.calendar({ mode: 'strip', CX: 14.6, CY: 14.6, R: 4.9, fs: 12, initials: true })}</div>
+    <div id="cols">
+      <div class="col"><div class="h">${year.key}<span>${P.count(year.tasks)}</span></div>
+        ${P.items([{ text: 'Encaisser ' + fmt.compact(year.target), done: false }, ...year.objectives], 'obj')}${P.items(year.tasks)}</div>
+      <div class="col"><div class="h">${month.Name}<span>${P.count(month.tasks)}</span></div>
+        ${P.items([{ text: 'Encaisser ' + fmt.compact(month.target), done: false }, ...month.objectives], 'obj')}${P.items(month.tasks)}</div>
+      <div class="col"><div class="h">Aujourd'hui<span>${P.count(today.tasks)}</span></div>${P.items(today.tasks, 'task', 'keep')}</div>
+    </div>`;
+  P.stage(); addEventListener('resize', P.stage);
+  document.querySelectorAll('.col').forEach(P.fit);
+</script></body></html>

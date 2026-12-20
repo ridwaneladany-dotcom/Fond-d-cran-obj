@@ -1,0 +1,15 @@
+// Configuration Cloudflare du bot Objectifs (voir CLOUDFLARE.md).
+// Aucune base à créer à la main : les données vivent dans un Durable Object (« Store »), créé tout seul au premier déploiement.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "objectifs-bot",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-20",
+  "durable_objects": {
+    "bindings": [{ "name": "STORE", "class_name": "Store" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // rappels : vérifiés toutes les 5 minutes
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}

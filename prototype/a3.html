@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>C · La course</title>
+<script src="common.js"></script><script src="kept.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(1100px 800px at 8% -10%, rgba(255, 140, 40, .38), transparent 65%),
+    radial-gradient(1000px 900px at 105% 0%, rgba(110, 70, 255, .24), transparent 65%),
+    radial-gradient(1200px 700px at 60% 115%, rgba(20, 100, 255, .16), transparent 70%),
+    #050507; }
+  .a { position: absolute; }
+  .cap0 { font-size: 16px; font-weight: 600; color: rgba(235, 235, 245, .62); }
+  .cap0 b { color: #fff; font-weight: 600; }
+  .gold { background: linear-gradient(100deg, #ffe2a8, #ffb340 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .white { background: linear-gradient(180deg, #fff 40%, rgba(255, 255, 255, .6)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(235, 235, 245, .45); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .late { background: rgba(255, 69, 58, .15); color: #ff6961; } .ahead { background: rgba(48, 209, 88, .15); color: #30d158; }
+
+  #hero { left: 150px; top: 96px; }
+  .num { display: flex; align-items: flex-end; gap: 18px; }
+  .num .n { font-size: 200px; font-weight: 300; line-height: .95; letter-spacing: -.055em; padding-right: 6px; }
+  .num .l { font-size: 30px; font-weight: 600; line-height: 1.05; padding-bottom: 28px; }
+  .motto { font-size: 66px; font-weight: 700; letter-spacing: -.035em; display: inline-block; padding-bottom: 6px; }
+  #race { left: 150px; top: 452px; width: 780px; height: 214px; padding-bottom: 22px; }
+  .tr { margin-top: 16px; }
+  .tr .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: rgba(235, 235, 245, .6); margin-bottom: 8px; }
+  .tr .h b { color: #fff; font-size: 18px; font-weight: 600; }
+  .track { position: relative; height: 12px; border-radius: 12px; background: rgba(255, 255, 255, .08); }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; }
+  .track u { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; }
+  .gap { position: absolute; top: -6px; bottom: -6px; border-left: 1.5px dashed rgba(255, 105, 97, .8); }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt } = P;
+  const st = s.diff >= 0 ? { c: 'ahead', t: '▲ ' + fmt.compact(s.diff) + " d'avance" } : { c: 'late', t: '▼ ' + fmt.compact(-s.diff) + ' de retard' };
+  const capTxt = `Objectif <b>${P.G.title}</b> · 2027 – 2028`;
+
+  const lead = s.timePct * 100, mon = s.pct * 100;
+  document.getElementById('stage').innerHTML = P.grain(.08) + `
+    <div class="a" id="hero"><div class="cap0">${capTxt}</div>
+      <div class="num"><div class="n d tnum white">${s.daysLeft}</div><div class="l d">jours<br>restants</div></div>
+      <div class="motto d gold">${P.G.motto}</div></div>
+    <div class="w" id="race"><div class="wt"><b>La course</b><span class="pill ${st.c}">${st.t}</span></div>
+      <div class="tr"><div class="h"><span>Le temps avance</span><b class="tnum">${fmt.pct(s.timePct)}</b></div>
+        <div class="track"><i style="width:${lead}%;background:rgba(255,255,255,.55)"></i><u style="left:${lead}%;background:#8e8e93"></u></div></div>
+      <div class="tr"><div class="h"><span>Ton argent · <b class="tnum" style="font-size:15px">${fmt.money(s.achieved)}</b> · ${fmt.money(s.perDay)} / jour pour finir</span><b class="tnum" style="color:#ffb340">${fmt.pct(s.pct)}</b></div>
+        <div class="track"><i style="width:${mon}%;background:linear-gradient(90deg,#ffe08a,#ff9f0a)"></i><span class="gap" style="left:${lead}%"></span><u style="left:${mon}%;background:#ff9f0a"></u></div></div></div>
+    ${P.kept()}`;
+  P.stage(); addEventListener('resize', P.stage); P.fitKept();
+</script></body></html>

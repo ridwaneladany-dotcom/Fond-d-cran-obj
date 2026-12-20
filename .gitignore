@@ -1,0 +1,17 @@
+# Données personnelles : ne jamais publier
+data/
+out/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Secrets
+.dev.vars*
+.env*
+
+# Outils
+node_modules/
+.wrangler/
+.claude/
+*.log

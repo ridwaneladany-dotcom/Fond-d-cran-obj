@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Version finale</title>
+<script src="common.js"></script><script src="kept.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(1100px 800px at 8% -10%, rgba(255, 140, 40, .38), transparent 65%),
+    radial-gradient(1000px 900px at 105% 0%, rgba(110, 70, 255, .24), transparent 65%),
+    radial-gradient(1200px 700px at 60% 115%, rgba(20, 100, 255, .16), transparent 70%),
+    #050507; }
+  #hero { position: absolute; left: 150px; top: 64px; }
+  .cap0 { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border-radius: 99px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .09); font-size: 15px; font-weight: 600; color: rgba(235, 235, 245, .65); }
+  .cap0 b { color: #fff; font-weight: 600; }
+  .cap0 .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffb340; box-shadow: 0 0 0 4px rgba(255, 179, 64, .18), 0 0 12px rgba(255, 179, 64, .9); }
+  .num { display: flex; align-items: flex-end; gap: 18px; margin-top: 2px; }
+  .num .n { font-size: 190px; font-weight: 300; line-height: .95; letter-spacing: -.055em; padding-right: 6px; background: linear-gradient(180deg, #fff 40%, rgba(255, 255, 255, .6)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .num .l { font-size: 30px; font-weight: 600; line-height: 1.05; padding-bottom: 26px; letter-spacing: -.02em; }
+  .num .l small { display: block; font-size: 14px; font-weight: 500; color: rgba(235, 235, 245, .5); margin-top: 8px; letter-spacing: 0; }
+  .motto { font-size: 64px; font-weight: 700; letter-spacing: -.035em; line-height: 1; display: inline-block; padding-bottom: 6px; background: linear-gradient(100deg, #ffe2a8, #ffb340 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  #kGraph { padding-bottom: 16px; }
+  #kGraph .top { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+  #kGraph .top .v { font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+  #kGraph .top .o { font-size: 14.5px; color: rgba(235, 235, 245, .5); }
+  #kGraph .lg2 { display: flex; font-weight: 500; gap: 14px; font-size: 12px; color: rgba(235, 235, 245, .55); }
+  #kGraph .lg2 span { display: inline-flex; align-items: center; gap: 6px; }
+  #kGraph svg.ch { display: block; margin-top: 8px; }
+  .stats { display: grid; grid-template-columns: 1.1fr 1fr 1fr; border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 10px; margin-top: 2px; }
+  .stats div { padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .08); }
+  .stats div:first-child { padding-left: 0; border-left: 0; }
+  .stats b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+  .stats span { display: block; font-size: 12.5px; color: rgba(235, 235, 245, .5); margin-top: 3px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt } = P;
+  const elapsedDays = Math.max(1, s.elapsed);
+  const pace = s.achieved / elapsedDays;            // rythme réel depuis le départ
+  const ahead = s.diff >= 0;
+
+  // ---- graphe ----
+  const W = 732, H = 106, L = 4, R = 46, Tp = 10, B = 20;
+  const X = (f) => L + f * (W - L - R), Y = (v) => Tp + (1 - v / s.target) * (H - Tp - B);
+  const pts = P.series.map((p) => [X(p.f), Y(p.v)]);
+  // courbe lissée (Catmull-Rom → Bézier)
+  const smooth = (p) => p.map((q, i) => {
+    if (!i) return `M ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+    const p0 = p[i - 2] || p[i - 1], p1 = p[i - 1], p3 = p[i + 1] || q;
+    const c1 = [p1[0] + (q[0] - p0[0]) / 6, p1[1] + (q[1] - p0[1]) / 6], c2 = [q[0] - (p3[0] - p1[0]) / 6, q[1] - (p3[1] - p1[1]) / 6];
+    return `C ${c1[0].toFixed(1)} ${Math.min(c1[1], Y(0)).toFixed(1)} ${c2[0].toFixed(1)} ${Math.min(c2[1], Y(0)).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  }).join(' ');
+  const line = smooth(pts), last = pts[pts.length - 1];
+  const xT = X(s.timePct), yE = Y(s.expected);
+  let g = '';
+  for (const v of [.25, .5, .75, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${Y(s.target * v)}" y2="${Y(s.target * v)}" stroke="rgba(255,255,255,${v === 1 ? .1 : .055})"/><text x="${W}" y="${Y(s.target * v) + 4}" text-anchor="end" font-size="11" font-weight="600" fill="rgba(235,235,245,.38)">${v === 1 ? '1 M€' : s.target * v / 1000 + ' k€'}</text>`;
+  const ticks = [['2027-01', 'Janv. 27'], ['2027-07', 'Juil.'], ['2028-01', 'Janv. 28'], ['2028-07', 'Juil.']];
+  for (const [k, t] of ticks) { const f = (P.pd(k + '-01') - P.pd(P.G.start)) / (P.pd(P.G.end) - P.pd(P.G.start)); g += `<line x1="${X(f)}" x2="${X(f)}" y1="${Tp}" y2="${H - B}" stroke="rgba(255,255,255,.045)"/><text x="${X(f) + 3}" y="${H - 4}" font-size="11" font-weight="600" fill="rgba(235,235,245,.4)">${t}</text>`; }
+  // zone d'écart entre ta courbe et le rythme, jusqu'à aujourd'hui
+  const gap = `${line} L ${xT.toFixed(1)} ${yE.toFixed(1)} L ${X(0)} ${Y(0)} Z`;
+  const chart = `<svg class="ch" width="${W}" height="${H}" font-family="Segoe UI Variable Text, Segoe UI, sans-serif">
+    <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb340" stop-opacity=".42"/><stop offset="1" stop-color="#ffb340" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+      <filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    ${g}
+    <path d="${line} L ${last[0].toFixed(1)} ${Y(0)} L ${X(0)} ${Y(0)} Z" fill="url(#ar)"/>
+    <path d="${gap}" fill="${ahead ? 'rgba(48,209,88,.22)' : 'rgba(255,69,58,.22)'}"/>
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(s.target)}" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="4 6"/>
+    <path d="${line}" fill="none" stroke="#ff9f0a" stroke-width="6" opacity=".35" filter="url(#gl)"/>
+    <path d="${line}" fill="none" stroke="url(#ln)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${xT}" cy="${yE}" r="4" fill="#111" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="10" fill="rgba(255,179,64,.22)"/><circle cx="${last[0]}" cy="${last[1]}" r="5.5" fill="#ffb340" stroke="#fff" stroke-width="2"/>
+    <text x="${last[0] + 14}" y="${last[1] + 4}" font-size="12.5" font-weight="700" fill="#fff">${fmt.compact(s.achieved)}</text>
+  </svg>`;
+
+  document.getElementById('stage').innerHTML = P.grain(.08) + `
+    <div id="hero"><div class="cap0"><span class="dot"></span><span>Objectif <b>${P.G.title}</b> · 2027 – 2028</span></div>
+      <div class="num"><div class="n d tnum">${s.daysLeft}</div><div class="l d">jours<br>restants<small>jusqu'au 31 décembre 2028</small></div></div>
+      <div class="motto d">${P.G.motto}</div></div>
+    <div id="kGraph" class="w" style="left:150px;top:386px;width:780px;height:280px">
+      <div class="wt"><b>Ton argent</b><span class="lg2"><span><i style="width:14px;height:3px;border-radius:2px;background:#ffb340"></i>Toi</span><span><i style="width:14px;border-top:2px dashed rgba(255,255,255,.6)"></i>Rythme pour 1 M€</span></span></div>
+      <div class="top"><span class="v d tnum">${fmt.money(s.achieved)}</span><span class="o">sur 1 000 000 € · ${fmt.pct(s.pct, 1)}</span></div>
+      ${chart}
+      <div class="stats">
+        <div><b class="d tnum" style="color:${ahead ? '#30d158' : '#ff6961'}">${ahead ? '▲ ' : '▼ '}${fmt.compact(Math.abs(s.diff))} ${ahead ? "d'avance" : 'de retard'}</b><span>par rapport au rythme</span></div>
+        <div><b class="d tnum">${fmt.money(pace)}</b><span>ton rythme / jour</span></div>
+        <div><b class="d tnum">${fmt.money(s.perDay)}</b><span>nécessaire / jour</span></div>
+      </div>
+    </div>
+    ${P.kept()}`;
+  P.stage(); addEventListener('resize', P.stage); P.fitKept();
+</script></body></html>

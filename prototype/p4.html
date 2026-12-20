@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>4 · Anneaux</title>
+<script src="common.js"></script>
+<style>
+  #stage { background:
+    radial-gradient(900px 700px at 12% 0%, rgba(255, 140, 40, .30), transparent 65%),
+    radial-gradient(1000px 900px at 100% 100%, rgba(40, 90, 255, .20), transparent 65%),
+    #040405; }
+  .a { position: absolute; }
+  #hero { left: 150px; top: 92px; }
+  .cap { font-size: 16px; font-weight: 600; color: rgba(235, 235, 245, .62); }
+  .cap b { color: #fff; }
+  .row { display: flex; align-items: flex-end; gap: 18px; }
+  .n { font-size: 200px; font-weight: 300; line-height: .95; letter-spacing: -.055em; background: linear-gradient(180deg, #fff 40%, rgba(255, 255, 255, .6)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 6px; }
+  .l { font-size: 28px; font-weight: 600; line-height: 1.05; padding-bottom: 28px; }
+  .m { font-size: 66px; font-weight: 700; letter-spacing: -.035em; background: linear-gradient(100deg, #ffe2a8, #ffb340 50%, #ff8a1f); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; padding-bottom: 6px; }
+
+  #rings { left: 150px; top: 560px; display: flex; align-items: center; gap: 40px; }
+  .leg .it { margin-bottom: 22px; }
+  .leg .k { font-size: 15px; font-weight: 600; }
+  .leg .v { font-size: 34px; font-weight: 600; letter-spacing: -.025em; line-height: 1.05; margin-top: 2px; }
+  .leg .v small { font-size: 18px; color: rgba(235, 235, 245, .45); font-weight: 500; letter-spacing: 0; }
+
+  .g { position: absolute; border-radius: 24px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .08); padding: 20px 24px; overflow: hidden; }
+  #cal { left: 990px; top: 92px; width: 780px; height: 294px; }
+  #year { left: 990px; top: 410px; width: 380px; height: 354px; }
+  #month { left: 1390px; top: 410px; width: 380px; height: 354px; }
+  #today { left: 990px; top: 788px; width: 780px; height: 220px; }
+  .h { display: flex; justify-content: space-between; align-items: baseline; font-size: 19px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 10px; }
+  .h span { font-size: 13.5px; font-weight: 600; color: rgba(235, 235, 245, .45); }
+  ul.pl li { display: flex; gap: 11px; align-items: flex-start; font-size: 15px; line-height: 1.3; padding: 5px 0; }
+  ul.pl .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  ul.pl li.done .t { color: rgba(235, 235, 245, .36); }
+  .mk { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; border: 1.6px solid var(--c, rgba(235, 235, 245, .5)); }
+  li.done .mk { background: var(--c, #fff); border-color: var(--c, #fff); opacity: .6; }
+  ul.obj .mk { border-radius: 2px; transform: rotate(45deg); }
+  #year { --c: #30d158; } #month { --c: #64d2ff; } #today { --c: #ffb340; }
+  .sep { height: 1px; background: rgba(255, 255, 255, .07); margin: 6px 0; }
+  #today ul.pl { columns: 2; column-gap: 36px; } #today ul.pl li { break-inside: avoid; font-size: 15.5px; }
+  .pmore { font-size: 12.5px; color: rgba(235, 235, 245, .38); padding-left: 20px; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+  const { s, fmt, year, month, today } = P;
+  const fr = (a) => a.length ? a.filter((t) => t.done).length / a.length : 0;
+  const rings = `<svg width="380" height="380" viewBox="0 0 380 380">
+    ${P.ring(190, 190, 166, 34, s.pct, '#ffb340', .2)}
+    ${P.ring(190, 190, 126, 34, fr(year.tasks), '#30d158', .2)}
+    ${P.ring(190, 190, 86, 34, fr(month.tasks), '#64d2ff', .2)}</svg>`;
+  document.getElementById('stage').innerHTML = `${P.grain(.07)}
+    <div class="a" id="hero"><div class="cap">Objectif <b>${P.G.title}</b> · 2027 – 2028</div>
+      <div class="row"><div class="n d tnum">${s.daysLeft}</div><div class="l d">jours<br>restants</div></div>
+      <div class="m d">${P.G.motto}</div></div>
+    <div class="a" id="rings">${rings}<div class="leg">
+      <div class="it"><div class="k" style="color:#ffb340">Argent</div><div class="v d tnum">${fmt.compact(s.achieved)} <small>/ 1 M€</small></div></div>
+      <div class="it"><div class="k" style="color:#30d158">Année ${year.key}</div><div class="v d tnum">${P.count(year.tasks).replace('/', ' <small>/ ')} tâches</small></div></div>
+      <div class="it"><div class="k" style="color:#64d2ff">${month.Name}</div><div class="v d tnum">${P.count(month.tasks).replace('/', ' <small>/ ')} tâches</small></div></div></div></div>
+    <div class="g" id="cal"><div class="h">${s.elapsed} jours passés<span>sur ${s.totalDays}</span></div>${P.calendar({ maxW: 732, maxH: 226, maxScale: 1.2, initials: true, LW: 46 })}</div>
+    <div class="g" id="year"><div class="h">${year.key}<span>${fmt.compact(year.act)} / ${fmt.compact(year.target)}</span></div>${P.items(year.objectives, 'obj')}<div class="sep"></div>${P.items(year.tasks)}</div>
+    <div class="g" id="month"><div class="h">${month.Name}<span>${fmt.compact(month.act)} / ${fmt.compact(month.target)}</span></div>${P.items(month.objectives, 'obj')}<div class="sep"></div>${P.items(month.tasks)}</div>
+    <div class="g" id="today"><div class="h">Aujourd'hui<span>${today.label}</span></div>${P.items(today.tasks, 'task', 'keep')}</div>`;
+  P.stage(); addEventListener('resize', P.stage);
+  ['year', 'month', 'today'].forEach((id) => P.fit(document.getElementById(id)));
+</script></body></html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototypes — Objectifs</title>
+<link rel="icon" href="icone/logo-32.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; color: #f5f5f7; font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", sans-serif; overflow: hidden; }
+  header { height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: rgba(28, 28, 32, .95); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  header img { width: 26px; height: 26px; }
+  header b { font-family: "Segoe UI Variable Display", sans-serif; font-size: 16px; margin-right: 6px; }
+  .seg { display: inline-flex; background: rgba(255, 255, 255, .07); border-radius: 10px; padding: 2px; }
+  .seg button { border: 0; background: none; color: #f5f5f7; font: inherit; font-weight: 500; padding: 7px 13px; border-radius: 8px; cursor: pointer; }
+  .seg button.on { background: rgba(255, 255, 255, .16); }
+  .seg button em { font-style: normal; color: #ffb340; font-weight: 700; margin-right: 6px; }
+  .tag { margin-left: auto; font-size: 12.5px; color: #ffb340; background: rgba(255, 179, 64, .12); padding: 5px 10px; border-radius: 99px; }
+  #view { position: absolute; top: 58px; left: 0; right: 0; bottom: 0; display: grid; place-items: center; overflow: hidden; }
+  #wp { width: 1920px; height: 1080px; border: 0; transform-origin: center; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  #logo { display: none; text-align: center; }
+  #logo .row { display: flex; gap: 70px; align-items: flex-end; justify-content: center; }
+  #logo figure { display: flex; flex-direction: column; align-items: center; gap: 14px; color: rgba(235, 235, 245, .6); }
+  #logo .av { width: 220px; height: 220px; border-radius: 50%; }
+  #logo h2 { font-family: "Segoe UI Variable Display", sans-serif; font-size: 26px; margin-bottom: 36px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icone/logo-256.png" alt="">
+  <b>Prototypes</b>
+  <div class="seg" id="tabs">
+    <button class="on" data-p="anniv/wp-anniv"><em>1</em>Anniversaire · fond d'écran</button>
+    <button data-p="anniv/app"><em>2</em>Anniversaire · app</button>
+    <button data-p="icones"><em>3</em>Icônes</button>
+  </div>
+  <span class="tag">Exemple : le 1er février 2028 — aperçus — rien n'est modifié dans ta vraie app</span>
+</header>
+<div id="view">
+  <iframe id="wp" src="anniv/wp-anniv.html"></iframe>
+  <div id="logo"><h2>Logo 1M</h2><div class="row">
+    <figure><img src="icone/logo-256.png" width="220" height="220" alt=""><figcaption>Icône de l'app (barre des tâches)</figcaption></figure>
+    <figure><img class="av" src="icone/avatar-telegram.png" alt=""><figcaption>Photo du bot Telegram</figcaption></figure>
+    <figure><div style="display:flex;gap:18px;align-items:flex-end"><img src="icone/logo-48.png" width="48" alt=""><img src="icone/logo-32.png" width="32" alt=""><img src="icone/logo-16.png" width="16" alt=""></div><figcaption>48 · 32 · 16 px</figcaption></figure>
+  </div></div>
+</div>
+<script>
+const wp = document.getElementById('wp'), view = document.getElementById('view'), logo = document.getElementById('logo');
+const fit = () => { const s = Math.min((view.clientWidth - 40) / 1920, (view.clientHeight - 40) / 1080); wp.style.transform = `scale(${s})`; wp.style.margin = `${(1080 * s - 1080) / 2}px ${(1920 * s - 1920) / 2}px`; };
+addEventListener('resize', fit); fit();
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  const isLogo = b.dataset.p === 'logo';
+  wp.style.display = isLogo ? 'none' : ''; logo.style.display = isLogo ? 'block' : 'none';
+  if (!isLogo) wp.src = b.dataset.p + '.html';
+});
+</script>
+</body>
+</html>

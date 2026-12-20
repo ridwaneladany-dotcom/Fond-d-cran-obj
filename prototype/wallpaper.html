@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Prototype fond d'écran</title>
+<style>
+  :root {
+    --l1: rgba(255, 255, 255, .96);
+    --l2: rgba(235, 235, 245, .64);
+    --l3: rgba(235, 235, 245, .38);
+    --sep: rgba(255, 255, 255, .075);
+    --gold: #ffb340; --gold2: #ff9f0a; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --pink: #ff375f;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow: hidden; background: #040406; }
+  body { font-family: var(--text); color: var(--l1); -webkit-font-smoothing: antialiased; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #040406; }
+  .glow { position: absolute; border-radius: 50%; }
+  .g1 { left: -420px; top: -520px; width: 1500px; height: 1200px; background: radial-gradient(closest-side, rgba(255, 140, 40, .40), rgba(255, 110, 30, .12) 55%, transparent); }
+  .g2 { left: 1180px; top: -380px; width: 1300px; height: 1150px; background: radial-gradient(closest-side, rgba(120, 70, 255, .28), rgba(90, 50, 220, .08) 55%, transparent); }
+  .g3 { left: 620px; top: 560px; width: 1500px; height: 1000px; background: radial-gradient(closest-side, rgba(20, 110, 255, .16), transparent); }
+  .g4 { left: -300px; top: 640px; width: 1100px; height: 900px; background: radial-gradient(closest-side, rgba(255, 55, 95, .12), transparent); }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, .55)); }
+  .grain { position: absolute; inset: 0; opacity: .09; mix-blend-mode: overlay; }
+
+  .w {
+    position: absolute; border-radius: 30px; padding: 24px 26px; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04) 60%, rgba(255, 255, 255, .055));
+    backdrop-filter: blur(60px) saturate(170%);
+    border: 1px solid rgba(255, 255, 255, .09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 40px 80px -20px rgba(0, 0, 0, .55);
+  }
+  .ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .12); }
+  .ico svg { width: 15px; height: 15px; }
+  .wt { font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -.012em; display: flex; align-items: center; gap: 10px; }
+  .ws { font-size: 13.5px; color: var(--l2); margin-top: 5px; }
+  .whead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .lbl { font-size: 12px; font-weight: 700; color: var(--l3); letter-spacing: .08em; text-transform: uppercase; }
+  .count { font-family: var(--display); font-size: 28px; font-weight: 600; line-height: .9; letter-spacing: -.03em; }
+  .count span { color: var(--l3); font-weight: 400; }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--l2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* ---------- héros ---------- */
+  #hero { position: absolute; left: 150px; top: 76px; width: 560px; }
+  .capsule { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 12px; border-radius: 99px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .09); font-size: 15px; font-weight: 600; color: var(--l2); white-space: nowrap; }
+  .capsule b { color: var(--l1); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(255, 179, 64, .18), 0 0 14px rgba(255, 179, 64, .9); }
+  #countRow { display: flex; align-items: flex-end; gap: 20px; margin-top: 4px; }
+  #count { font-family: var(--display); font-weight: 300; font-size: 200px; line-height: .92; letter-spacing: -.05em; margin-bottom: -20px; background: linear-gradient(180deg, #ffffff 35%, rgba(255, 255, 255, .58)); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 8px .06em 0; }
+  #countSide { padding-bottom: 26px; }
+  #countSide .a { font-family: var(--display); font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.02; }
+  #countSide .b { font-size: 14.5px; color: var(--l2); margin-top: 8px; }
+  #motto { font-family: var(--display); font-weight: 700; font-size: 72px; letter-spacing: -.035em; line-height: 1; margin-top: 22px; background: linear-gradient(100deg, #ffe2a8 0%, #ffb340 45%, #ff8a1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 8px; display: inline-block; }
+  .bday { color: #ff6482; font-weight: 600; }
+
+  /* ---------- calendrier 2 ans ---------- */
+  #cal { left: 734px; top: 64px; width: 1122px; height: 370px; padding: 22px 28px; }
+  #grid { display: block; margin: 14px auto 0; }
+
+  /* ---------- rangée du bas ---------- */
+  #where { left: 150px; top: 458px; width: 420px; height: 550px; }
+  #year  { left: 594px; top: 458px; width: 412px; height: 550px; }
+  #month { left: 1030px; top: 458px; width: 400px; height: 550px; }
+  #today { left: 1454px; top: 458px; width: 402px; height: 550px; }
+
+  .big { font-family: var(--display); font-size: 44px; font-weight: 600; letter-spacing: -.035em; line-height: 1; margin-top: 8px; }
+  .kv { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--sep); font-size: 14.5px; color: var(--l2); }
+  .kv:last-of-type { border-bottom: 0; }
+  .kv b { font-family: var(--display); font-size: 17px; color: var(--l1); font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  #chart { display: block; margin-top: 10px; }
+
+  .sect { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; padding-bottom: 4px; }
+  .sect .c { font-size: 13px; color: var(--l2); font-weight: 600; }
+  ul.l { list-style: none; }
+  ul.l li { display: flex; align-items: flex-start; gap: 11px; font-size: 15.5px; line-height: 1.3; padding: 7px 0; border-bottom: 1px solid var(--sep); }
+  ul.l li:last-child { border-bottom: 0; }
+  ul.l li[hidden] { display: none; }
+  ul.l .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #today ul.l .t { -webkit-line-clamp: 3; }
+  ul.l li.done .t { color: var(--l3); }
+  ul.l .side { margin-left: auto; padding-left: 10px; font-size: 13px; color: var(--l2); white-space: nowrap; font-weight: 600; }
+  .ck { flex: none; width: 19px; height: 19px; margin-top: 1px; border-radius: 50%; border: 1.6px solid var(--l3); display: grid; place-items: center; }
+  li.done .ck { border: 0; background: var(--gold2); }
+  li.done .ck::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(45deg); }
+  .ob { flex: none; width: 19px; height: 19px; margin-top: 1px; display: grid; place-items: center; }
+  .ob svg { width: 17px; height: 17px; }
+  li.money .t { font-weight: 600; }
+  .more { font-size: 13px; color: var(--l3); padding-top: 4px; }
+  .more:empty { display: none; }
+  .empty { margin-top: 8px; font-size: 14.5px; color: var(--l2); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="glow g4"></div>
+  <div class="vignette"></div>
+  <svg class="grain" width="1920" height="1080"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+  <div id="hero">
+    <div class="capsule"><span class="dot"></span><span id="cap"></span></div>
+    <div id="countRow"><div id="count" class="tnum"></div><div id="countSide"><div class="a">jours<br>restants</div><div class="b" id="deadline"></div></div></div>
+    <div id="motto"></div>
+  </div>
+
+  <div class="w" id="cal"></div>
+  <div class="w" id="where"></div>
+  <div class="w" id="year"></div>
+  <div class="w" id="month"></div>
+  <div class="w" id="today"></div>
+</div>
+<script>
+/*__DATA__*/
+(function () {
+  const DAY = 864e5;
+  const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const q = new URLSearchParams(location.search);
+
+  // ---------- données d'exemple (prototype) ----------
+  function sample(T) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const D = { goal: { title: '1 000 000 €', target: 1000000, currency: '€', start: '2027-01-01', end: '2028-12-31', baseline: 0, motto: 'Get to work.' },
+      special: [{ md: '02-01', label: 'Mon anniversaire' }], years: {}, months: {}, days: {} };
+    const curM = T.slice(0, 7), curY = T.slice(0, 4), dom = Number(T.slice(8, 10));
+    const targets = { 2027: [20, 25, 30, 30, 35, 35, 35, 40, 40, 45, 45, 50], 2028: [45, 45, 50, 50, 55, 55, 55, 60, 60, 60, 65, 70] };
+    for (const y of [2027, 2028]) targets[y].forEach((t, i) => {
+      const k = `${y}-${String(i + 1).padStart(2, '0')}`;
+      const m = { target: t * 1000, actual: null, objectives: [], tasks: [] };
+      if (k < curM) m.actual = Math.round(t * 1000 * (0.72 + rnd() * 0.45) / 100) * 100;
+      if (k === curM) m.actual = Math.round(t * 1000 * (dom / 31) * 0.9 / 100) * 100;
+      D.months[k] = m;
+    });
+    const later = T >= '2027-06-01';
+    D.years[2027] = { target: 430000,
+      objectives: [
+        { text: 'Acheter une Mercedes Classe C (cash)', done: curY > '2027' },
+        { text: 'Développé couché : de 80 à 110 kg', done: later },
+        { text: 'Constituer 50 000 € d\'épargne de sécurité', done: false },
+        { text: 'Partir 2 semaines au Japon', done: false } ],
+      tasks: [
+        { text: 'Signer 40 clients récurrents', done: curY > '2027' },
+        { text: 'Lancer l\'offre premium', done: T >= '2027-04-01' },
+        { text: 'Publier 100 vidéos YouTube', done: false },
+        { text: 'Prospecter 500 entreprises', done: false },
+        { text: 'Recruter 2 personnes clés', done: false },
+        { text: 'Automatiser toute l\'acquisition', done: false } ] };
+    D.years[2028] = { target: 570000,
+      objectives: [{ text: 'Atteindre le million', done: false }, { text: 'Acheter un appartement', done: false }, { text: 'Développé couché : 130 kg', done: false }],
+      tasks: [{ text: 'Passer à 100 clients récurrents', done: false }, { text: 'Lancer le SaaS', done: false }, { text: 'Équipe de 6 personnes', done: false }] };
+    D.months[curM].objectives = [
+      { text: '3 séances de salle par semaine', done: false },
+      { text: 'Réserver l\'essai de la Mercedes', done: dom > 10 } ];
+    D.months[curM].tasks = ['Signer 6 nouveaux clients', 'Prospecter 60 entreprises (LinkedIn + appels)', 'Tourner et publier 8 vidéos YouTube', 'Finaliser la page de vente premium', 'Mettre en place la facturation automatique', 'Recruter un monteur vidéo']
+      .map((text, i) => ({ text, done: i < Math.floor(dom / 8) }));
+    for (let t = pd('2027-01-01'); t < pd(T); t += DAY) {
+      const k = iso(t); if (rnd() < .12) continue;
+      const n = 3 + Math.floor(rnd() * 3), r = rnd(), d = r < .55 ? n : r < .88 ? Math.ceil(n / 2) : 0;
+      D.days[k] = { tasks: Array.from({ length: n }, (_, j) => ({ text: 'x', done: j < d })) };
+    }
+    D.days[T] = { tasks: [
+      { text: 'Appeler les 5 prospects chauds de la semaine dernière', done: true },
+      { text: 'Écrire la page de vente premium : section témoignages, FAQ et bouton de paiement', done: false },
+      { text: 'Monter la vidéo #3 et préparer la miniature', done: false },
+      { text: 'Envoyer les 3 devis (Durand, Lefèvre, Studio K)', done: false },
+      { text: 'Salle : séance pectoraux', done: false },
+      { text: 'Point compta du mois', done: false },
+      { text: 'Relancer les devis en attente', done: true } ] };
+    return D;
+  }
+
+  const T = window.TODAY || q.get('date') || '2027-01-14';
+  const D = window.DATA || sample(T);
+  const G = D.goal;
+  const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  const cur = G.currency || '€';
+  const money = (v) => nf.format(Math.round(v)) + ' ' + cur;
+  const compact = (v) => v >= 1e6 ? (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' M' : v >= 1e4 ? Math.round(v / 1e3) + ' k' : nf.format(Math.round(v));
+  const fdate = (s, o) => new Date(pd(s)).toLocaleDateString('fr-FR', { timeZone: 'UTC', ...o });
+  const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const $ = (id) => document.getElementById(id);
+  const special = (k) => (D.special || []).find((s) => s.md === k.slice(5));
+  const W = window.W || 1920, H = window.H || 1080;
+  const sc = Math.min(W / 1920, H / 1080), st = $('stage');
+  st.style.transform = `scale(${sc})`; st.style.left = (W - 1920 * sc) / 2 + 'px'; st.style.top = (H - 1080 * sc) / 2 + 'px';
+
+  const ICON = {
+    year: '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 13.5h11M4 11V7.5M8 11V4.5M12 11V2.5"/></svg>',
+    month: '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3" stroke-linecap="round"/></svg>',
+    day: '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1"/></svg>',
+    chart: '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5 6 8l3 2.5L14 4"/><path d="M10.5 4H14v3.5"/></svg>',
+    dots: '<svg viewBox="0 0 16 16" fill="#fff"><circle cx="4" cy="4" r="1.6"/><circle cx="8" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="4" cy="8" r="1.6"/><circle cx="8" cy="8" r="1.6"/><circle cx="12" cy="8" r="1.6" opacity=".5"/><circle cx="4" cy="12" r="1.6" opacity=".5"/><circle cx="8" cy="12" r="1.6" opacity=".5"/><circle cx="12" cy="12" r="1.6" opacity=".5"/></svg>',
+  };
+  const OB = (done) => `<svg viewBox="0 0 16 16" fill="none" stroke="${done ? '#ffb340' : 'rgba(235,235,245,.55)'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14V2.5"/><path d="M3.5 3h8.5l-2 3 2 3H3.5" fill="${done ? '#ffb340' : 'none'}"/></svg>`;
+  const COIN = '<svg viewBox="0 0 16 16" fill="none"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs><circle cx="8" cy="8" r="6.3" fill="url(#cg)"/><path d="M9.8 5.6a2.6 2.6 0 1 0 0 4.8M5 7.4h3.6M5 8.8h3.6" stroke="#3a2200" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+  // ---------- calculs ----------
+  const today = pd(T), start = pd(G.start), end = pd(G.end);
+  const totalDays = Math.round((end - start) / DAY) + 1;
+  const daysLeft = Math.max(0, Math.round((end - today) / DAY) + 1);
+  const elapsed = clamp(Math.round((today - start) / DAY), 0, totalDays);
+  const timePct = elapsed / totalDays;
+  const monthsRange = []; for (let k = G.start.slice(0, 7); k <= G.end.slice(0, 7);) { monthsRange.push(k); const [y, m] = k.split('-').map(Number); k = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; }
+  let achieved = Number(G.baseline) || 0;
+  for (const k of monthsRange) achieved += Number((D.months[k] || {}).actual) || 0;
+  const target = Number(G.target) || 1;
+  const before = today < start;
+  const perDay = Math.max(0, target - achieved) / (Math.min(daysLeft, totalDays) || 1);
+  const diff = achieved - target * timePct;
+  const sp = special(T);
+  const y1 = G.start.slice(0, 4), y2 = G.end.slice(0, 4);
+  const sorted = (ts) => [...ts.filter((t) => !t.done), ...ts.filter((t) => t.done)];
+  const taskList = (ts) => `<ul class="l">${sorted(ts).map((t) => `<li class="${t.done ? 'done' : ''}"><span class="ck"></span><span class="t">${esc(t.text)}</span></li>`).join('')}</ul><div class="more"></div>`;
+  const objList = (moneyItem, obs) => `<ul class="l">${moneyItem}${sorted(obs).map((o) => `<li class="${o.done ? 'done' : ''}"><span class="ob">${OB(o.done)}</span><span class="t">${esc(o.text)}</span></li>`).join('')}</ul><div class="more"></div>`;
+  const moneyLi = (tar, act) => tar ? `<li class="money"><span class="ob">${COIN}</span><span class="t">Encaisser ${money(tar)}</span><span class="side tnum">${compact(act)} ${cur} · ${Math.round(act / tar * 100)} %</span></li>` : '';
+
+  // ---------- héros ----------
+  $('cap').innerHTML = (sp ? `<span class="bday">Joyeux anniversaire</span> · ` : '') + `Objectif <b>${esc(G.title)}</b> · ${y1 === y2 ? y1 : y1 + ' – ' + y2}`;
+  $('count').textContent = daysLeft;
+  $('deadline').textContent = `jusqu'au ${fdate(G.end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  $('motto').textContent = G.motto || 'Get to work.';
+
+  // ---------- calendrier à points, 2 années ----------
+  {
+    const specLbl = (D.special || [])[0] ? cap1(D.special[0].label.replace(/^(mon|ma) /i, '')) : null;
+    $('cal').innerHTML = `<div class="whead" style="align-items:center"><div class="wt"><span class="ico">${ICON.dots}</span>${y1 === y2 ? y1 : y1 + ' – ' + y2} · ${before ? `${totalDays} jours pour réussir` : `${elapsed} jours passés sur ${totalDays}`}</div>
+      <div class="legend"><span><i style="background:rgba(255,255,255,.9)"></i>À venir</span><span><i style="background:rgba(255,255,255,.32)"></i>Passé</span><span><i style="background:#30d158"></i>Tout fait</span><span><i style="background:#ff9f0a"></i>En partie</span><span><i style="background:#ff453a"></i>Rien fait</span>${specLbl ? `<span><i style="background:#ff375f;box-shadow:0 0 0 2px rgba(255,55,95,.35)"></i>${esc(specLbl)}</span>` : ''}</div></div><svg id="grid"></svg>`;
+    const CX = 17.6, CELL = 15.6, R = 5.3, LW = 52, TOP = 18;
+    const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+    let svg = '', y0 = 0, maxW = 0;
+    for (let y = +y1; y <= +y2; y++) {
+      const jan1 = Date.UTC(y, 0, 1), origin = jan1 - ((new Date(jan1).getUTCDay() + 6) % 7) * DAY;
+      const bs = Math.max(start, jan1), be = Math.min(end, Date.UTC(y, 11, 31));
+      svg += `<text x="0" y="${y0 + TOP + 3 * CELL + 13}" fill="rgba(235,235,245,.62)" font-size="15" font-weight="600">${y}</text>`;
+      for (let mo = 0; mo < 12; mo++) {
+        const f = Math.max(Date.UTC(y, mo, 1), bs);
+        if (f > be || new Date(f).getUTCMonth() !== mo) continue;
+        svg += `<text x="${LW + Math.floor((f - origin) / DAY / 7) * CX}" y="${y0 + 11}" fill="rgba(235,235,245,.42)" font-size="11.5" font-weight="600">${MONTHS[mo]}</text>`;
+      }
+      for (let t = bs; t <= be; t += DAY) {
+        const col = Math.floor((t - origin) / DAY / 7), row = (new Date(t).getUTCDay() + 6) % 7;
+        const cx = LW + col * CX + R, cy = y0 + TOP + row * CELL + R, k = iso(t);
+        maxW = Math.max(maxW, cx + R + 6);
+        let fill = 'rgba(255,255,255,.9)';                       // à venir : blanc
+        if (t < today) {
+          const ts = ((D.days || {})[k] || {}).tasks || [];
+          if (!ts.length) fill = 'rgba(255,255,255,.32)';         // passé : gris bien visible
+          else { const r = ts.filter((x) => x.done).length / ts.length; fill = r === 1 ? '#30d158' : r > 0 ? '#ff9f0a' : '#ff453a'; }
+        }
+        if (t === today) svg += `<circle cx="${cx}" cy="${cy}" r="${R + 5}" fill="rgba(255,179,64,.2)"/><circle cx="${cx}" cy="${cy}" r="${R + 1}" fill="${special(k) ? '#ff375f' : '#ffb340'}"/>`;
+        else if (special(k)) svg += `<circle cx="${cx}" cy="${cy}" r="${R + 3.2}" fill="none" stroke="#ff375f" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#ff375f"/>`;
+        else svg += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${fill}"/>`;
+      }
+      y0 += TOP + 7 * CELL + 16;
+    }
+    const g = $('grid'), k = Math.min(1.1, 282 / y0, 1066 / maxW);
+    g.setAttribute('viewBox', `0 0 ${maxW} ${y0}`); g.setAttribute('width', maxW * k); g.setAttribute('height', y0 * k);
+    g.innerHTML = svg;
+  }
+
+  // ---------- où j'en suis ----------
+  {
+    const CW = 368, CH = 196, PL = 2, PB = 22, PT = 16, n = monthsRange.length;
+    const xm = (i) => PL + (i / n) * (CW - PL - 4);
+    const yv = (v) => PT + (CH - PB - PT) * (1 - v / target);
+    let cum = Number(G.baseline) || 0; const pts = [[xm(0), yv(cum)]];
+    const curIdx = monthsRange.indexOf(T.slice(0, 7));
+    monthsRange.forEach((k, i) => {
+      if (curIdx < 0 || i > curIdx) return;
+      cum += Number((D.months[k] || {}).actual) || 0;
+      const frac = i === curIdx ? Number(T.slice(8, 10)) / new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7), 0)).getUTCDate() : 1;
+      pts.push([xm(i + frac), yv(cum)]);
+    });
+    const xT = xm(0) + timePct * (xm(n) - xm(0));
+    const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    let grid = '';
+    for (const v of [0.5, 1]) grid += `<line x1="${PL}" x2="${CW}" y1="${yv(target * v)}" y2="${yv(target * v)}" stroke="rgba(255,255,255,.07)"/><text x="${PL + 2}" y="${yv(target * v) - 5}" font-size="11" fill="rgba(235,235,245,.38)">${compact(target * v)} ${cur}</text>`;
+    monthsRange.forEach((k, i) => {
+      if (k.endsWith('-01')) grid += `${i ? `<line x1="${xm(i)}" x2="${xm(i)}" y1="${PT}" y2="${CH - PB}" stroke="rgba(255,255,255,.08)"/>` : ''}<text x="${xm(i) + 3}" y="${CH - 5}" font-size="11.5" font-weight="600" fill="rgba(235,235,245,.42)">${k.slice(0, 4)}</text>`;
+    });
+    const chart = `<svg id="chart" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}">
+      <defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb340" stop-opacity=".45"/><stop offset="1" stop-color="#ffb340" stop-opacity="0"/></linearGradient>
+      <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient></defs>
+      ${grid}
+      <line x1="${xm(0)}" y1="${yv(0)}" x2="${xm(n)}" y2="${yv(target)}" stroke="rgba(255,255,255,.5)" stroke-width="1.6" stroke-dasharray="5 6"/>
+      ${pts.length > 1 ? `<path d="${path} L ${last[0]} ${yv(0)} L ${pts[0][0]} ${yv(0)} Z" fill="url(#ar)"/><path d="${path}" fill="none" stroke="url(#ln)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+      ${before ? '' : `<line x1="${xT}" x2="${xT}" y1="${PT}" y2="${CH - PB}" stroke="rgba(255,255,255,.3)" stroke-dasharray="2 4"/><circle cx="${xT}" cy="${yv(target * timePct)}" r="4.5" fill="#0b0b10" stroke="rgba(255,255,255,.85)" stroke-width="1.8"/>`}
+      <circle cx="${last[0]}" cy="${last[1]}" r="9" fill="rgba(255,179,64,.25)"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#ffb340" stroke="#fff" stroke-width="2"/>
+    </svg>`;
+    const pill = before ? `<span class="pill" style="background:rgba(100,210,255,.14);color:#64d2ff">Départ dans ${Math.round((start - today) / DAY)} j</span>`
+      : diff >= 0 ? `<span class="pill" style="background:rgba(48,209,88,.15);color:#30d158">▲ En avance de ${compact(diff)} ${cur}</span>`
+      : `<span class="pill" style="background:rgba(255,69,58,.15);color:#ff6961">▼ En retard de ${compact(-diff)} ${cur}</span>`;
+    $('where').innerHTML = `
+      <div class="whead" style="align-items:center"><div class="wt"><span class="ico">${ICON.chart}</span>Où j'en suis</div>${pill}</div>
+      <div class="lbl" style="margin-top:18px">Encaissé depuis le départ</div>
+      <div class="big tnum">${money(achieved)}</div>
+      <div style="margin-top:12px">
+        <div class="kv"><span>Avancement vers ${compact(target)} ${cur}</span><b class="tnum">${(achieved / target * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %</b></div>
+        <div class="kv"><span>Rythme à tenir</span><b class="tnum">${money(perDay)} / jour</b></div>
+      </div>
+      ${chart}
+      <div class="legend" style="margin-top:6px;font-size:12px"><span><i style="background:#ffb340"></i>Toi</span><span><i style="width:14px;height:0;border-radius:0;border-top:2px dashed rgba(255,255,255,.6)"></i>Trajectoire</span>${before ? '' : `<span><i style="background:#0b0b10;border:1.8px solid rgba(255,255,255,.85)"></i>Attendu aujourd'hui</span>`}</div>`;
+  }
+
+  // ---------- plan de l'année ----------
+  {
+    const yk = before ? y1 : T.slice(0, 4), Y = (D.years || {})[yk] || { objectives: [], tasks: [] };
+    let yAct = 0; for (const [k, m] of Object.entries(D.months)) if (k.startsWith(yk)) yAct += Number(m.actual) || 0;
+    const yEnd = Math.min(end, Date.UTC(+yk, 11, 31)), yLeft = Math.max(0, Math.round((yEnd - Math.max(today, Date.UTC(+yk, 0, 1))) / DAY) + 1);
+    const obs = Y.objectives || [], tks = Y.tasks || [];
+    const done = tks.filter((t) => t.done).length;
+    $('year').innerHTML = `
+      <div class="whead"><div><div class="wt"><span class="ico">${ICON.year}</span>Plan ${yk}</div><div class="ws">Année ${+yk - +y1 + 1} sur ${+y2 - +y1 + 1} · ${yLeft} jours restants</div></div></div>
+      <div class="sect"><span class="lbl">Objectifs de l'année</span><span class="c tnum">${obs.filter((o) => o.done).length} / ${obs.length + (Y.target ? 1 : 0)}</span></div>
+      ${obs.length || Y.target ? objList(moneyLi(Y.target, yAct), obs) : '<div class="empty">Note tes objectifs de l\'année dans l\'app.</div>'}
+      <div class="sect"><span class="lbl">Grosses tâches</span><span class="c tnum">${done} / ${tks.length}</span></div>
+      ${tks.length ? taskList(tks) : '<div class="empty">Liste tes grosses tâches de l\'année.</div>'}`;
+  }
+
+  // ---------- plan du mois ----------
+  {
+    const mk = before ? G.start.slice(0, 7) : T.slice(0, 7), M = D.months[mk] || {};
+    const [yy, mm] = mk.split('-').map(Number), nd = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    const dLeft = before ? nd : nd - Number(T.slice(8, 10)) + 1;
+    const obs = M.objectives || [], tks = M.tasks || [], done = tks.filter((t) => t.done).length;
+    $('month').innerHTML = `
+      <div class="whead"><div><div class="wt"><span class="ico">${ICON.month}</span>Plan de ${fdate(mk + '-01', { month: 'long' })}</div><div class="ws">Mois ${monthsRange.indexOf(mk) + 1} sur ${monthsRange.length} · encore ${dLeft} jours</div></div></div>
+      <div class="sect"><span class="lbl">Objectifs du mois</span><span class="c tnum">${obs.filter((o) => o.done).length} / ${obs.length + (M.target ? 1 : 0)}</span></div>
+      ${obs.length || M.target ? objList(moneyLi(Number(M.target) || 0, Number(M.actual) || 0), obs) : '<div class="empty">Note tes objectifs du mois dans l\'app.</div>'}
+      <div class="sect"><span class="lbl">Grosses tâches</span><span class="c tnum">${done} / ${tks.length}</span></div>
+      ${tks.length ? taskList(tks) : '<div class="empty">Liste tes grosses tâches du mois.</div>'}`;
+  }
+
+  // ---------- aujourd'hui ----------
+  {
+    const tks = ((D.days || {})[T] || {}).tasks || [], done = tks.filter((t) => t.done).length;
+    $('today').innerHTML = `
+      <div class="whead"><div><div class="wt"><span class="ico">${ICON.day}</span>Aujourd'hui</div><div class="ws">${cap1(fdate(T, { weekday: 'long', day: 'numeric', month: 'long' }))}${sp ? ` · <span class="bday">${esc(sp.label)}</span>` : ''}</div></div>
+        ${tks.length ? `<div class="count tnum">${done}<span>/${tks.length}</span></div>` : ''}</div>
+      <div class="sect"><span class="lbl">Tâches du jour</span></div>
+      ${tks.length ? taskList(tks) : '<div class="empty">Rien de planifié. Prépare ta journée la veille au soir.</div>'}`;
+  }
+
+  // ---------- ajuste les listes à la hauteur des cartes (« + N autres ») ----------
+  for (const card of ['year', 'month', 'today'].map($)) {
+    const lists = [...card.querySelectorAll('ul.l')];
+    const hidden = new Map(lists.map((u) => [u, 0]));
+    let guard = 60;
+    while (card.scrollHeight > card.clientHeight + 1 && guard--) {
+      const vis = (u) => u.querySelectorAll('li:not([hidden])');
+      const u = lists.filter((x) => vis(x).length > 2).sort((a, b) => vis(b).length - vis(a).length)[0];
+      if (!u) break;
+      const v = vis(u); v[v.length - 1].hidden = true;
+      const h = hidden.get(u) + 1; hidden.set(u, h);
+      u.nextElementSibling.textContent = `+ ${h} autre${h > 1 ? 's' : ''}`;
+    }
+  }
+})();
+</script>
+</body>
+</html>

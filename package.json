@@ -1,0 +1,12 @@
+{
+  "name": "objectifs",
+  "private": true,
+  "description": "Fond d'écran vivant + app + bot Telegram pour l'objectif 1 000 000 €",
+  "scripts": {
+    "start": "node server.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}
