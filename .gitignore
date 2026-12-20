@@ -15,3 +15,8 @@ node_modules/
 .wrangler/
 .claude/
 *.log
+
+# prototypes de fonds : rendus faits avec tes vraies tâches, jamais sur GitHub
+prototype/fonds/base.html
+prototype/fonds/_*.html
+prototype/fonds/*.png

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="bg" cx="0.12" cy="0" r="1.25"><stop offset="0" stop-color="#2a241c"/><stop offset=".45" stop-color="#131215"/><stop offset="1" stop-color="#050506"/></radialGradient>
+  <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="600" y1="1080" x2="1920" y2="250"><stop offset="0" stop-color="#ff9f0a" stop-opacity="0"/><stop offset=".45" stop-color="#ffcf70"/><stop offset=".8" stop-color="#ffb340" stop-opacity=".5"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></linearGradient>
+  <filter id="bloom" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2720" height="1880"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="halo" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2720" height="1880"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<path d="M560 1140 C 900 760 1400 470 2000 330" fill="none" stroke="url(#g)" stroke-width="120" opacity=".22" filter="url(#bloom)"/>
+<path d="M560 1140 C 900 760 1400 470 2000 330" fill="none" stroke="url(#g)" stroke-width="10" opacity=".55" filter="url(#halo)"/>
+<path d="M560 1140 C 900 760 1400 470 2000 330" fill="none" stroke="url(#g)" stroke-width="2.2"/>
+<path d="M760 1140 C 1080 840 1500 600 2000 500" fill="none" stroke="url(#g)" stroke-width="1.2" opacity=".45"/>
+
+</svg>

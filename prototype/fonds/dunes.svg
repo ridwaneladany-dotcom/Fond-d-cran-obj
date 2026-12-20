@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07050a"/><stop offset=".5" stop-color="#1a1012"/><stop offset=".72" stop-color="#3a2014"/></linearGradient>
+  <radialGradient id="moon" cx="790" cy="200" r="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe6bd" stop-opacity=".5"/><stop offset=".15" stop-color="#ffcf8a" stop-opacity=".18"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a5f2e"/><stop offset=".45" stop-color="#5a3419"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
+  <linearGradient id="d2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4622"/><stop offset=".5" stop-color="#3d2211"/><stop offset="1" stop-color="#1a0e07"/></linearGradient>
+  <linearGradient id="d3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2a14"/><stop offset="1" stop-color="#0d0704"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<rect width="1920" height="1080" fill="url(#moon)"/>
+<circle cx="790" cy="200" r="26" fill="#ffe6bd" opacity=".12"/><circle cx="790" cy="200" r="13" fill="#fff3dd" opacity=".95"/>
+<path d="M0 700 C 360 610 700 640 980 720 C 1260 640 1600 560 1920 640 L1920 1080 L0 1080Z" fill="url(#d1)"/>
+<path d="M0 700 C 360 610 700 640 980 720 C 1260 640 1600 560 1920 640" fill="none" stroke="#ffcf8a" stroke-opacity=".5" stroke-width="2" filter="url(#soft)"/>
+<path d="M0 840 C 300 770 640 760 900 860 C 1180 780 1520 760 1920 820 L1920 1080 L0 1080Z" fill="url(#d2)"/>
+<path d="M0 840 C 300 770 640 760 900 860 C 1180 780 1520 760 1920 820" fill="none" stroke="#ffb870" stroke-opacity=".3" stroke-width="2" filter="url(#soft)"/>
+<path d="M0 960 C 420 900 820 920 1200 990 C 1500 930 1760 920 1920 950 L1920 1080 L0 1080Z" fill="url(#d3)"/>
+<rect width="1920" height="1080" filter="url(#grain)" opacity=".05"/>
+</svg>

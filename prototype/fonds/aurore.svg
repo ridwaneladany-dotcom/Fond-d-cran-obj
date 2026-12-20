@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040b"/><stop offset=".7" stop-color="#081325"/><stop offset="1" stop-color="#0b1a2c"/></linearGradient>
+  <linearGradient id="cur" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2de2a6" stop-opacity="0"/><stop offset=".25" stop-color="#2de2a6" stop-opacity=".9"/><stop offset=".6" stop-color="#1fb5a8" stop-opacity=".5"/><stop offset="1" stop-color="#8a4dff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="cur2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5ee0ff" stop-opacity="0"/><stop offset=".3" stop-color="#5ee0ff" stop-opacity=".6"/><stop offset="1" stop-color="#b04dff" stop-opacity="0"/></linearGradient>
+  <filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<g filter="url(#b)" opacity=".85">
+  <path d="M700 700 C 900 520 1100 640 1300 460 S 1700 300 2000 360 L2000 -50 L700 -50Z" fill="url(#cur)" opacity=".75"/>
+  <path d="M900 620 C 1100 420 1300 560 1500 340 S 1800 200 2000 240 L2000 -50 L900 -50Z" fill="url(#cur2)" opacity=".6"/>
+  <path d="M1200 760 C 1350 600 1500 700 1650 560 S 1900 480 2000 500 L2000 -50 L1200 -50Z" fill="url(#cur)" opacity=".35"/>
+</g>
+<g fill="#fff" opacity=".6"><circle cx="300" cy="80" r="1.2"/><circle cx="520" cy="200" r="1"/><circle cx="860" cy="60" r="1.4"/><circle cx="1100" cy="150" r=".9"/><circle cx="1750" cy="90" r="1.2"/><circle cx="640" cy="330" r=".8"/><circle cx="1400" cy="40" r="1"/></g>
+<path d="M0 930 L180 860 L320 900 L520 800 L700 880 L860 840 L1040 910 L1240 830 L1420 900 L1600 850 L1780 905 L1920 870 L1920 1080 L0 1080Z" fill="#03060c"/>
+<rect width="1920" height="1080" filter="url(#grain)" opacity=".05"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2a0c4a"/><stop offset=".45" stop-color="#b0175e"/><stop offset=".8" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffc77a"/></linearGradient>
+  <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b0f45"/><stop offset=".5" stop-color="#5b2bc9"/><stop offset="1" stop-color="#d0368a"/></linearGradient>
+  <linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe3b0" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3b0"/><stop offset="1" stop-color="#ffe3b0" stop-opacity=".2"/></linearGradient>
+  <filter id="f1" filterUnits="userSpaceOnUse" x="-600" y="-600" width="3120" height="2280"><feGaussianBlur stdDeviation="34"/></filter>
+  <filter id="f2" filterUnits="userSpaceOnUse" x="-600" y="-600" width="3120" height="2280"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="#07040d"/>
+<path d="M-200 1180 C 300 980 700 1180 1100 900 S 1650 420 2150 520" fill="none" stroke="url(#b)" stroke-width="420" stroke-linecap="round" opacity=".75" filter="url(#f1)"/>
+<path d="M-200 1000 C 350 760 760 980 1150 720 S 1700 260 2150 330" fill="none" stroke="url(#a)" stroke-width="300" stroke-linecap="round" opacity=".9" filter="url(#f1)"/>
+<path d="M-200 900 C 350 660 760 880 1150 620 S 1700 160 2150 230" fill="none" stroke="url(#c)" stroke-width="26" opacity=".45" filter="url(#f2)"/>
+<path d="M-200 1090 C 350 850 760 1070 1150 810 S 1700 350 2150 420" fill="none" stroke="#ffb3c8" stroke-width="10" opacity=".18" filter="url(#f2)"/>
+
+<rect width="1920" height="1080" filter="url(#grain)" opacity=".05"/>
+</svg>
