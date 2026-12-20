@@ -35,5 +35,5 @@ Tout passe par le bot, et chaque action est reprise dans l'app et sur le fond d'
 - [x] `.gitignore` : ne jamais pousser `data/` (ta base), `out/`, le jeton Telegram
 
 ## 4. GitHub
-- [ ] Tu me donnes le lien du dépôt → je pousse le projet
-- [ ] Tu déploies sur Cloudflare en suivant le guide
+- [x] Projet poussé sur github.com/ridwaneladany-dotcom/Fond-d-cran-obj (sans tes données ni secrets)
+- [ ] Tu déploies sur Cloudflare en suivant [CLOUDFLARE.md](CLOUDFLARE.md), puis tu cliques Connecter dans l'app
