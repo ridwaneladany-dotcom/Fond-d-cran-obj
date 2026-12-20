@@ -61,7 +61,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_dt_date ON day_tasks(date);
 `);
 // colonnes ajoutées après coup
-if (!db.prepare('PRAGMA table_info(days)').all().some((c) => c.name === 'goal')) db.exec('ALTER TABLE days ADD COLUMN goal TEXT');
+// l'ancien « objectif du jour » a été retiré (déc. 2026) : on supprime sa colonne si elle existe encore
+if (db.prepare('PRAGMA table_info(days)').all().some((c) => c.name === 'goal')) db.exec('ALTER TABLE days DROP COLUMN goal');
 const DEFAULT_SPECIAL = [{ md: '02-01', label: 'Mon anniversaire' }];
 
 function loadData() {
@@ -91,9 +92,9 @@ function loadData() {
   const sp = db.prepare("SELECT value FROM settings WHERE key = 'special'").get();
   const special = sp ? JSON.parse(sp.value) : DEFAULT_SPECIAL;
   const days = {};
-  for (const d of db.prepare('SELECT * FROM days').all()) days[d.date] = { note: d.note || '', goal: d.goal || '', tasks: [] };
+  for (const d of db.prepare('SELECT * FROM days').all()) days[d.date] = { note: d.note || '', tasks: [] };
   for (const t of db.prepare('SELECT * FROM day_tasks ORDER BY date, position').all()) {
-    days[t.date] ||= { note: '', goal: '', tasks: [] };
+    days[t.date] ||= { note: '', tasks: [] };
     days[t.date].tasks.push({ id: t.id, text: t.text, done: !!t.done, doneAt: t.done_at, createdAt: t.created_at, ...(t.month_task_id ? { monthTaskId: t.month_task_id } : {}) });
   }
   return { goal, display, special, years, months, days };
@@ -128,10 +129,10 @@ function saveData(d) {
       (m.tasks || []).forEach((t, i) => imt.run(String(t.id), k, i, String(t.text ?? ''), t.done ? 1 : 0, t.doneAt || null, t.createdAt || null, t.carried || null));
       plan(k, 'obj', m.objectives);
     }
-    const id = db.prepare('INSERT INTO days (date, note, goal) VALUES (?,?,?)');
+    const id = db.prepare('INSERT INTO days (date, note) VALUES (?,?)');
     const idt = db.prepare('INSERT OR REPLACE INTO day_tasks (id, date, position, text, done, done_at, created_at, month_task_id) VALUES (?,?,?,?,?,?,?,?)');
     for (const [k, day] of Object.entries(d.days || {})) {
-      id.run(k, day.note || '', day.goal || '');
+      id.run(k, day.note || '');
       (day.tasks || []).forEach((t, i) => idt.run(String(t.id), k, i, String(t.text ?? ''), t.done ? 1 : 0, t.doneAt || null, t.createdAt || null, t.monthTaskId || null));
     }
     db.exec('COMMIT');
@@ -303,12 +304,21 @@ const scheduleRender = (ms = 1200) => { clearTimeout(renderTimer); renderTimer =
 
 // ---------- HTTP ----------
 function send(res, code, body, type = 'application/json; charset=utf-8', extra = {}) {
-  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store', ...extra });
+  res.writeHead(code, {
+    'Content-Type': type, 'Cache-Control': 'no-store',
+    // sécurité : pas d'affichage dans un cadre d'un autre site, pas de devinette de type, pas de référent
+    'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "frame-ancestors 'none'", 'Referrer-Policy': 'no-referrer',
+    ...extra,
+  });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
+  // seule l'app locale peut parler au serveur :
+  // - Host : bloque un site piégé qui se ferait passer pour « localhost » (DNS rebinding)
+  // - Origin : bloque les requêtes envoyées par un autre site ouvert dans le navigateur
+  if (!/^(localhost|127\.0\.0\.1):4747$/.test(req.headers.host || '')) return send(res, 403, { error: 'forbidden' });
   if (req.headers.origin && !/^http:\/\/(localhost|127\.0\.0\.1):4747$/.test(req.headers.origin)) return send(res, 403, { error: 'forbidden' });
 
   if (url.pathname === '/' || url.pathname === '/index.html')

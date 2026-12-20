@@ -74,7 +74,6 @@ module.exports = function cloud({ db, loadData, log }) {
     const done = all.filter((t) => t.done).length;
     const planned = days.filter((k) => ((D.days[k] || {}).tasks || []).length).length;
     const full = days.filter((k) => { const ts = (D.days[k] || {}).tasks || []; return ts.length && ts.every((t) => t.done); }).length;
-    const goals = days.map((k) => [k, ((D.days[k] || {}).goal || '').trim()]).filter(([, g]) => g);
     const undone = days.flatMap((k) => ((D.days[k] || {}).tasks || []).filter((t) => !t.done).map((t) => [k, t.text]));
     const notes = days.map((k) => [k, ((D.days[k] || {}).note || '').trim()]).filter(([, n]) => n);
     const mk = we.slice(0, 7), M = D.months[mk] || { tasks: [] };
@@ -89,7 +88,6 @@ module.exports = function cloud({ db, loadData, log }) {
     H.push(`📅 <b>${escH(monthName)}</b> : objectif ${M.target ? money(M.target) : '—'} · encaissé ${M.actual != null ? money(M.actual) : '—'}\nGrosses tâches : ${mDone}/${(M.tasks || []).length}` +
       (M.tasks || []).map((t) => `\n${t.done ? '✅' : '▫️'} ${escH(t.text)}`).join(''));
     H.push(`✅ Cette semaine : <b>${done}/${all.length}</b> tâches faites · ${full} jour${full > 1 ? 's' : ''} parfait${full > 1 ? 's' : ''} sur ${planned} planifié${planned > 1 ? 's' : ''}`);
-    if (goals.length) H.push(`🎯 <b>Objectifs du jour</b>` + goals.map(([k, g]) => `\n• ${dshort(k)} : ${escH(g)}`).join(''));
     if (undone.length) H.push(`⏸ <b>Pas faites</b>` + undone.slice(0, 12).map(([k, t]) => `\n• ${dshort(k)} : ${escH(t)}`).join('') + (undone.length > 12 ? `\n… et ${undone.length - 12} autres` : ''));
     if (notes.length) H.push(`📝 <b>Notes</b>` + notes.slice(0, 7).map(([k, n]) => `\n• ${dshort(k)} : ${escH(n.slice(0, 200))}`).join(''));
     H.push(`<i>Sauvegarde complète en pièce jointe.</i>`);
@@ -101,9 +99,8 @@ module.exports = function cloud({ db, loadData, log }) {
     Md.push('', '## Semaine', `- ${done}/${all.length} tâches faites · ${full} jours parfaits sur ${planned} planifiés`, '');
     for (const k of days) {
       const d = D.days[k] || {};
-      if (!(d.tasks || []).length && !d.goal && !d.note) continue;
+      if (!(d.tasks || []).length && !d.note) continue;
       Md.push(`### ${fdate(k, { weekday: 'long', day: 'numeric', month: 'long' })}`);
-      if (d.goal) Md.push(`Objectif du jour : **${d.goal}**`);
       for (const t of d.tasks || []) Md.push(`- [${t.done ? 'x' : ' '}] ${t.text}`);
       if (d.note) Md.push('', `> ${d.note.replace(/\n/g, '\n> ')}`);
       Md.push('');

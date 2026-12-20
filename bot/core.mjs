@@ -31,7 +31,7 @@ export const DEFAULT_STATE = { evening: 21, morning: 9, sent: {}, mode: null, pe
 
 export function createBot({ api, store, chatId, tz = 'Europe/Paris', log = () => {}, clock = () => new Date() }) {
   // ---------- données ----------
-  const dayObj = (D, k) => ((D.days ||= {})[k] ||= { note: '', goal: '', tasks: [] });
+  const dayObj = (D, k) => ((D.days ||= {})[k] ||= { note: '', tasks: [] });
   const monthObj = (D, k) => { const m = ((D.months ||= {})[k] ||= { target: null, actual: null, review: '', closed: false, tasks: [], objectives: [] }); m.tasks ||= []; m.objectives ||= []; return m; };
   const yearObj = (D, y) => ((D.years ||= {})[y] ||= { target: null, objectives: [], tasks: [] });
   const listOf = (D, scope, key) => ({ day: () => dayObj(D, key).tasks, month: () => monthObj(D, key).tasks, mobj: () => monthObj(D, key).objectives,
@@ -60,7 +60,6 @@ export function createBot({ api, store, chatId, tz = 'Europe/Paris', log = () =>
     const full = fdate(k, { weekday: 'long', day: 'numeric', month: 'long' }), rel = relDay(k, T);
     let text = rel === cap(fdate(k, { weekday: 'long' })) ? `<b>📋 ${cap(full)}</b>` : `<b>${k === T ? '☀️' : '📋'} ${rel}</b> · ${full}`;
     if (sp) text += `\n🎂 <b>${esc(sp.label)}</b>`;
-    if ((d.goal || '').trim()) text += `\n🎯 ${esc(d.goal)}`;
     text += ts.length ? `\n\n<b>${done} sur ${ts.length}</b> faite${done > 1 ? 's' : ''}${done === ts.length ? ' · bravo 🔥' : ''}\n<i>Touche une tâche pour la cocher.</i>` : '\n\nAucune tâche pour l\'instant.';
     const kb = sorted(ts).map((t) => [{ text: `${t.done ? '✅' : '⬜️'} ${cut(t.text, 56)}`, callback_data: `t:day:${k}:${t.id}` }]);
     const row = [{ text: '➕ Ajouter', callback_data: `a:day:${k}` }];
