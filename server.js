@@ -19,6 +19,8 @@ const LEGACY_JSON = path.join(DATA_DIR, 'data.json');
 const OUT = path.join(ROOT, 'out');
 const LOG = path.join(OUT, 'server.log');
 for (const d of [DATA_DIR, BACKUP_DIR, OUT]) fs.mkdirSync(d, { recursive: true });
+// journal : au-delà de 1 Mo, on garde l'ancien sous server.old.log et on repart à zéro
+try { if (fs.statSync(LOG).size > 1e6) fs.renameSync(LOG, LOG.replace(/\.log$/, '.old.log')); } catch {}
 
 const log = (...a) => {
   const line = `[${new Date().toLocaleString('fr-FR')}] ${a.join(' ')}\n`;
@@ -388,6 +390,11 @@ const server = http.createServer((req, res) => {
   }
   send(res, 404, { error: 'not found' });
 });
+
+// une erreur imprévue (réseau coupé, Telegram indisponible…) est notée dans le journal
+// au lieu d'arrêter le serveur : le fond d'écran et la synchro continuent de tourner
+process.on('unhandledRejection', (e) => log('erreur non gérée :', (e && e.stack) || e));
+process.on('uncaughtException', (e) => log('exception non gérée :', (e && e.stack) || e));
 
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') { log('déjà lancé, sortie.'); process.exit(0); }
