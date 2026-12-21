@@ -453,6 +453,16 @@
   const v2 = bx.createLinearGradient(0, 0, 0, H); v2.addColorStop(0, 'rgba(0,0,0,.25)'); v2.addColorStop(.5, 'rgba(0,0,0,0)'); v2.addColorStop(1, 'rgba(0,0,0,.35)');
   bx.fillStyle = v2; bx.fillRect(0, 0, W, H);
 
+  // mode « fond seul » : sert de décor à l'app (vague du jour sans les cartes)
+  if (window.FOND_SEUL) {
+    const st = document.getElementById('stage');
+    [...st.children].forEach((c) => (c.style.visibility = 'hidden'));
+    bg.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px';
+    st.insertBefore(bg, st.firstChild);
+    Object.assign(st.style, { transform: 'none', left: '0', top: '0' });
+    return;
+  }
+
   // ---------- verre liquide ----------
   // Modèle : chaque carte est une plaque de verre épaisse aux bords bombés (profil « squircle »).
   // - au centre : on voit le fond à travers, légèrement dépoli et plus saturé ;
@@ -461,7 +471,7 @@
   //   effet Fresnel (le bord s'éclaircit quand il est vu de biais) et fine arête claire ;
   // - teinte adaptative : le verre ne s'assombrit que là où le fond est clair, pour garder le texte lisible.
   const stage = document.getElementById('stage');
-  const plaques = [...stage.querySelectorAll('.w')].map((el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: 30, bez: 34 }));
+  const plaques = [...stage.querySelectorAll('.w')].map((el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: 30, bez: Math.round(clamp(Math.min(el.offsetWidth, el.offsetHeight) * .095, 26, 42)) }));
   const pill = stage.querySelector('.cap0');
   if (pill) {
     let x = 0, y = 0, e = pill; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
@@ -472,7 +482,7 @@
   const DEP = copie('blur(9px) saturate(1.7)');          // le centre, dépoli
   // ombres portées douces (après les copies : l'ombre n'apparaît pas à travers le verre)
   for (const c of plaques) {
-    bx.save(); bx.shadowColor = 'rgba(0,0,0,.5)'; bx.shadowBlur = c.bez > 20 ? 48 : 16; bx.shadowOffsetY = c.bez > 20 ? 20 : 6; bx.fillStyle = 'rgba(0,0,0,.6)';
+    const gc = hex(J.glow[0]); bx.save(); bx.shadowColor = `rgba(${gc[0] * .18 | 0},${gc[1] * .18 | 0},${gc[2] * .18 | 0},.62)`; bx.shadowBlur = c.bez > 20 ? 48 : 16; bx.shadowOffsetY = c.bez > 20 ? 20 : 6; bx.fillStyle = 'rgba(0,0,0,.6)';
     bx.beginPath(); bx.roundRect(c.x + 6, c.y + 8, c.w - 12, c.h - 12, c.r); bx.fill(); bx.restore();
   }
   const out = bx.getImageData(0, 0, W, H), O = out.data;
@@ -515,7 +525,11 @@
       const lumiere = 255 * (1.05 * s1 + .55 * s2) + 95 * fres + 70 * arete;
       // ombre interne très légère côté opposé à la lumière : donne l'épaisseur
       const creux = Math.max(0, nx * L1[0] + ny * L1[1]) * Math.exp(-dIn / 10) * 18;
-      R += lumiere - creux; G += lumiere - creux; B += lumiere * .97 - creux;
+      // couleur du reflet : blanc teinté par le fond juste à l'extérieur du bord
+      const ex = x + nx * 14, ey = y + ny * 14;
+      const sr = samp(NET, ex, ey, 0), sg = samp(NET, ex, ey, 1), sb = samp(NET, ex, ey, 2), mx = Math.max(sr, sg, sb, 40);
+      const cR = .62 + .38 * sr / mx, cG = .62 + .38 * sg / mx, cB = .62 + .38 * sb / mx;
+      R += lumiere * cR - creux; G += lumiere * cG - creux; B += lumiere * cB - creux;
       const al = clamp(0.5 - sd), p = (y * W + x) * 4;
       O[p] = O[p] * (1 - al) + R * al; O[p + 1] = O[p + 1] * (1 - al) + G * al; O[p + 2] = O[p + 2] * (1 - al) + B * al;
     }

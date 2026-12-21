@@ -295,6 +295,7 @@ async function render() {
     status.error = null;
     lastRenderedDay = todayISO();
     log("fond d'écran mis à jour");
+    await renderFond(tpl, inject);
   } catch (e) {
     status.error = String(e.message || e);
     log('ERREUR rendu:', status.error);
@@ -303,6 +304,25 @@ async function render() {
     if (renderAgain) { renderAgain = false; render(); }
   }
 }
+// décor de l'app : la vague du jour seule (sans les cartes), une fois par jour
+async function renderFond(tpl, inject) {
+  const day = todayISO(), png = path.join(OUT, `fond-${day}.png`);
+  if (fs.existsSync(png)) return;
+  try {
+    const htmlFile = path.join(OUT, 'fond.html');
+    fs.writeFileSync(htmlFile, tpl.replace('/*__DATA__*/', inject.replace(/window\.W=\d+;window\.H=\d+;/, 'window.W=1920;window.H=1080;') + 'window.FOND_SEUL=true;'));
+    await run(BROWSER, [
+      '--headless=new', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+      '--disable-extensions', '--force-device-scale-factor=1',
+      `--user-data-dir=${path.join(OUT, 'browser-profile')}`,
+      '--window-size=1920,1080', '--virtual-time-budget=4000',
+      `--screenshot=${png}`, pathToFileURL(htmlFile).href,
+    ], 60000);
+    for (const f of fs.readdirSync(OUT)) if (/^fond-\d{4}-\d{2}-\d{2}\.png$/.test(f) && path.join(OUT, f) !== png) { try { fs.unlinkSync(path.join(OUT, f)); } catch {} }
+    log("décor de l'app mis à jour");
+  } catch (e) { log('ERREUR décor app :', e.message || e); }
+}
+const latestFond = () => { try { return fs.readdirSync(OUT).filter((f) => /^fond-\d{4}-\d{2}-\d{2}\.png$/.test(f)).sort().pop(); } catch { return null; } };
 const scheduleRender = (ms = 1200) => { clearTimeout(renderTimer); renderTimer = setTimeout(render, ms); };
 
 // ---------- HTTP ----------
@@ -334,6 +354,10 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/manifest.webmanifest')
     return send(res, 200, JSON.stringify({ name: 'Objectifs', short_name: '1M', start_url: '/', display: 'standalone', background_color: '#0a0a0c', theme_color: '#0a0a0c',
       icons: [{ src: '/icone/logo-256.png', sizes: '256x256', type: 'image/png' }, { src: '/icone/logo-48.png', sizes: '48x48', type: 'image/png' }] }), 'application/manifest+json');
+  if (url.pathname === '/fond.png') {
+    const f = latestFond();
+    return f ? send(res, 200, fs.readFileSync(path.join(OUT, f)), 'image/png', { 'Cache-Control': 'max-age=300' }) : send(res, 404, 'no image', 'text/plain');
+  }
   if (url.pathname === '/wallpaper.png') {
     const f = path.join(OUT, 'wallpaper.png');
     return fs.existsSync(f) ? send(res, 200, fs.readFileSync(f), 'image/png') : send(res, 404, 'no image', 'text/plain');

@@ -277,6 +277,44 @@
   #splash.go .hbl { opacity: 1; }
   .foothint { margin-top: 40px; text-align: center; color: var(--l3); font-size: 12.5px; }
   @media (max-width: 1000px) { .app { grid-template-columns: 1fr; } aside { display: none; } .tiles, .tiles.four { grid-template-columns: 1fr 1fr; } .split { grid-template-columns: 1fr; } }
+
+  /* ---------- verre liquide (façon Apple) ----------
+     Décor : la vague du jour du fond d'écran (/fond.png), assombrie pour la lisibilité.
+     Chaque surface : verre clair + lentille sur les bords (filtre SVG calculé à sa taille),
+     arête lumineuse qui suit la lumière (la souris), lueur interne au clic. */
+  body.verre { background: #050507 url(/fond.png) center / cover fixed no-repeat; }
+  body.verre > .glow { display: none; }
+  body.verre::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(120% 90% at 65% 35%, rgba(0, 0, 0, .22), rgba(0, 0, 0, .55)); }
+  body.verre aside { margin: 12px 0 12px 12px; height: calc(100vh - 24px); border-radius: 26px; border-right: 0; }
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd) {
+    position: relative; isolation: isolate;
+    background: rgba(14, 14, 20, .34) !important; border-color: transparent !important;
+    backdrop-filter: var(--lens, blur(12px)) saturate(190%) brightness(.94);
+    box-shadow: 0 24px 50px -22px rgba(0, 0, 0, .7), 0 2px 8px rgba(0, 0, 0, .18);
+  }
+  body.verre .sheet { background: rgba(18, 18, 26, .58) !important; }
+  body.verre .sheet .group { background: rgba(255, 255, 255, .05) !important; backdrop-filter: none; box-shadow: none; }
+  body.verre .day.sel { background: rgba(255, 255, 255, .92) !important; }
+  body.verre .seg { padding: 3px; border-radius: 12px; }
+  /* arête : deux reflets opposés qui tournent avec la lumière */
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; padding: 1.3px;
+    background: conic-gradient(from var(--ang, 315deg), rgba(255, 255, 255, .85), rgba(255, 255, 255, .16) 10%, rgba(255, 255, 255, .04) 24%, rgba(255, 255, 255, .1) 40%,
+      rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, .1) 60%, rgba(255, 255, 255, .04) 76%, rgba(255, 255, 255, .16) 90%, rgba(255, 255, 255, .85));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  body.verre .sheet .group::after, body.verre .sheet .group::before { display: none; }
+  /* volume : voile clair en haut, lueur sous la souris, épaisseur du bord */
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd)::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(320px circle at var(--mx, 25%) var(--my, -30%), rgba(255, 255, 255, var(--lueur, .07)), transparent 65%),
+      linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 38%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -12px 26px -20px rgba(255, 255, 255, .14), inset 0 0 22px rgba(255, 255, 255, .035);
+    transition: opacity .2s;
+  }
+  body.verre :is(.group, .card, .day, .seg, .hbd):active { --lueur: .18; }
+  body.verre .day.sel::before { opacity: 0; }
 </style>
 </head>
 <body>
@@ -1057,6 +1095,86 @@ function splash() {
   setTimeout(() => s.remove(), 2700);
 }
 load();
+</script>
+<script>
+// ---------- verre liquide ----------
+// Chaque surface reçoit un filtre SVG à sa taille : une carte de déplacement (canaux R/G) courbe le fond
+// près des bords comme une lentille, puis un léger dépoli (plus fort pour les grandes surfaces).
+(function () {
+  if (localStorage.getItem('verre') === 'non') return;
+  document.body.classList.add('verre');
+  const SEL = 'aside, .group, .card, .day, .seg, .sheet, .hbd', NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  const cache = new Map();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function carte(w, h, r, bez) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x2 = c.getContext('2d'), img = x2.createImageData(w, h), d = img.data;
+    const hx = w / 2 - r, hy = h / 2 - r;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - w / 2, py = y + .5 - h / 2, qx = Math.abs(px) - hx, qy = Math.abs(py) - hy;
+      const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+      let nx = 0, ny = 0;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
+      else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+      const t = clamp(-sd / bez, 0, 1), m = Math.pow(1 - t, 2.2);
+      const i = (y * w + x) * 4;
+      d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    x2.putImageData(img, 0, 0);
+    return c.toDataURL();
+  }
+  function filtre(w, h, r) {
+    const key = `${w}x${h}x${r}`;
+    if (cache.has(key)) return cache.get(key);
+    const id = 'lg' + cache.size, small = Math.min(w, h);
+    const bez = clamp(small * .14, 8, 34), echelle = bez * 1.7;
+    const flou = w * h > 150000 ? 9 : w * h > 30000 ? 5 : 2.5;
+    const f = document.createElementNS(NS, 'filter');
+    f.id = id;
+    for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(k, v);
+    f.innerHTML = `<feImage href="${carte(w, h, Math.min(r, small / 2), bez)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="carte"/>`
+      + `<feDisplacementMap in="SourceGraphic" in2="carte" scale="${echelle}" xChannelSelector="R" yChannelSelector="G" result="lentille"/>`
+      + `<feGaussianBlur in="lentille" stdDeviation="${flou}"/>`;
+    svg.appendChild(f);
+    cache.set(key, id);
+    return id;
+  }
+  const surfaces = () => [...document.querySelectorAll(SEL)].filter((el) => el.classList.contains('sheet') || !el.closest('.sheet'));
+  let attente = 0;
+  function maj() {
+    attente = 0;
+    for (const el of surfaces()) {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h || w * h > 1.6e6) continue;
+      const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, key = `${w}x${h}x${r}`;
+      if (el.dataset.lg === key) continue;
+      el.style.setProperty('--lens', `url(#${filtre(w, h, r)})`);
+      el.dataset.lg = key;
+    }
+  }
+  const plus_tard = () => { if (!attente) attente = requestAnimationFrame(maj); };
+  new MutationObserver(plus_tard).observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', plus_tard);
+  plus_tard();
+  // la lumière suit la souris : reflets de l'arête et lueur interne
+  let mx = -1, my = -1, raf = 0;
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(lumiere); }, { passive: true });
+  function lumiere() {
+    raf = 0;
+    for (const el of surfaces()) {
+      const b = el.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > innerHeight) continue;
+      const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      el.style.setProperty('--ang', (Math.atan2(mx - cx, -(my - cy)) * 180 / Math.PI).toFixed(1) + 'deg');
+      el.style.setProperty('--mx', (mx - b.left).toFixed(0) + 'px');
+      el.style.setProperty('--my', (my - b.top).toFixed(0) + 'px');
+    }
+  }
+})();
 </script>
 </body>
 </html>
