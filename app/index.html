@@ -287,7 +287,7 @@
   body.verre::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background: radial-gradient(120% 90% at 65% 35%, rgba(0, 0, 0, .22), rgba(0, 0, 0, .55)); }
   body.verre aside { margin: 12px 0 12px 12px; height: calc(100vh - 24px); border-radius: 26px; border-right: 0; }
-  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd) {
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd, .sp-in) {
     position: relative; isolation: isolate;
     background: rgba(14, 14, 20, .34) !important; border-color: transparent !important;
     backdrop-filter: var(--lens, blur(12px)) saturate(190%) brightness(.94);
@@ -298,7 +298,7 @@
   body.verre .day.sel { background: rgba(255, 255, 255, .92) !important; }
   body.verre .seg { padding: 3px; border-radius: 12px; }
   /* arête : deux reflets opposés qui tournent avec la lumière */
-  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd)::after {
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd, .sp-in)::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; padding: 1.3px;
     background: conic-gradient(from var(--ang, 315deg), rgba(255, 255, 255, .85), rgba(255, 255, 255, .16) 10%, rgba(255, 255, 255, .04) 24%, rgba(255, 255, 255, .1) 40%,
       rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, .1) 60%, rgba(255, 255, 255, .04) 76%, rgba(255, 255, 255, .16) 90%, rgba(255, 255, 255, .85));
@@ -306,7 +306,7 @@
   }
   body.verre .sheet .group::after, body.verre .sheet .group::before { display: none; }
   /* volume : voile clair en haut, lueur sous la souris, épaisseur du bord */
-  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd)::before {
+  body.verre :is(aside, .group, .card, .day, .seg, .sheet, .hbd, .sp-in)::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
     background: radial-gradient(320px circle at var(--mx, 25%) var(--my, -30%), rgba(255, 255, 255, var(--lueur, .07)), transparent 65%),
       linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 38%);
@@ -315,6 +315,14 @@
   }
   body.verre :is(.group, .card, .day, .seg, .hbd):active { --lueur: .18; }
   body.verre .day.sel::before { opacity: 0; }
+  /* écran d'ouverture : la vague du jour, plus sombre, et une plaque de verre au centre */
+  body.verre #splash { background: radial-gradient(60% 55% at 50% 48%, rgba(0, 0, 0, .3), rgba(0, 0, 0, .72)), url(/fond.png) center / cover no-repeat, #050507; }
+  body.verre #splash.hb { background: radial-gradient(60% 55% at 50% 40%, rgba(255, 55, 95, .3), rgba(8, 5, 10, .75)), url(/fond.png) center / cover no-repeat, #08050a; }
+  body.verre #splash > .glow { display: none; }
+  body.verre #splash .in { padding: 38px 64px 34px; border-radius: 36px; background: rgba(14, 14, 20, .3) !important; }
+  #splash .in { transition: opacity .6s var(--ease), transform .8s var(--ease), filter .8s var(--ease); }
+  #splash:not(.go) .in { opacity: 0; transform: scale(.94); filter: blur(10px); }
+  #splash.out .in { transform: scale(.97); filter: blur(4px); }
 </style>
 </head>
 <body>
@@ -342,7 +350,7 @@
 </div>
 <div id="modal"></div>
 <div id="splash"><div class="glow g1"></div><div class="glow g2"></div>
-  <div class="in">
+  <div class="in sp-in">
     <svg width="132" height="132" viewBox="0 0 132 132">
       <circle cx="66" cy="66" r="56" fill="none" stroke="#ff9f0a" stroke-opacity=".18" stroke-width="13"/><circle class="arc" id="sA" cx="66" cy="66" r="56" fill="none" stroke="url(#sg1)" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 352" transform="rotate(-90 66 66)"/>
       <circle cx="66" cy="66" r="39" fill="none" stroke="#0a84ff" stroke-opacity=".18" stroke-width="13"/><circle class="arc" id="sB" cx="66" cy="66" r="39" fill="none" stroke="url(#sg2)" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 245" transform="rotate(-90 66 66)" style="transition-delay:.12s"/>
@@ -1065,7 +1073,8 @@ setInterval(async () => {
 
 async function load() {
   try {
-    [D, STATUS] = await Promise.all([fetch('/api/data').then((r) => r.json()), fetch('/api/status').then((r) => r.json())]);
+    const fondPret = (() => { const i = new Image(); i.src = '/fond.png'; return Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]); })();
+    [D, STATUS] = await Promise.all([fetch('/api/data').then((r) => r.json()), fetch('/api/status').then((r) => r.json()), fondPret]);
     D.months ||= {}; D.days ||= {}; D.years ||= {};
     ui.loadedDay = todayISO(); ui.day = todayISO(); ui.month = ui.day.slice(0, 7); ui.year = defaultYear();
     document.getElementById('wpImg').src = '/wallpaper.png?t=' + Date.now();
@@ -1103,7 +1112,7 @@ load();
 (function () {
   if (localStorage.getItem('verre') === 'non') return;
   document.body.classList.add('verre');
-  const SEL = 'aside, .group, .card, .day, .seg, .sheet, .hbd', NS = 'http://www.w3.org/2000/svg';
+  const SEL = 'aside, .group, .card, .day, .seg, .sheet, .hbd, .sp-in', NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
   svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
