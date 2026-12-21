@@ -9,7 +9,7 @@ for (const j of process.argv.slice(2).length ? process.argv.slice(2) : JOURS) {
   try { fs.unlinkSync(png); } catch {}
   const t = Date.now();
   execFileSync(EDGE, ['--headless=new', '--hide-scrollbars', '--no-first-run', '--disable-extensions', '--force-device-scale-factor=1',
-    `--user-data-dir=${path.join(require('os').tmpdir(), 'semaine-proto-edge')}`, '--window-size=1920,1080', '--virtual-time-budget=8000',
+    `--user-data-dir=${path.join(require('os').tmpdir(), 'semaine-proto-edge-' + Date.now())}`, '--window-size=1920,1080', '--virtual-time-budget=8000',
     `--screenshot=${png}`, 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore', timeout: 180000 });
   console.log(j, fs.existsSync(png) ? 'ok' : 'ÉCHEC', ((Date.now() - t) / 1000).toFixed(1) + ' s');
 }

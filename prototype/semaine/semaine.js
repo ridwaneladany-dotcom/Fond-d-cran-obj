@@ -15,9 +15,13 @@
     jeudi:    { nom: 'Jeudi · Cobalt',        energy: .78,  bg: '#01040d', glow: ['#1652ff', '#21c7ff'], pal: ['#020b2c', '#0b3fb5', '#1f7bff', '#52d4ff', '#dcf7ff'] },
     vendredi: { nom: 'Vendredi · Or',         energy: .9,   bg: '#080400', glow: ['#ff9f0a', '#ffcf5a'], pal: ['#170900', '#7a3a00', '#e38b00', '#ffc84a', '#fff3c9'] },
     samedi:   { nom: 'Samedi · Lagon',        energy: .45,  bg: '#010807', glow: ['#14b8a0', '#5fe3ff'], pal: ['#021613', '#0a5550', '#17ab98', '#7ce6cc', '#eafff8'] },
+    anniv:    { nom: 'Anniversaire · Fête',   energy: .8,   bg: '#0a0208', glow: ['#ff375f', '#ffb340'], pal: ['#2a0418', '#a3124f', '#ff375f', '#ffb340', '#ffe6ee'] },
     dimanche: { nom: 'Dimanche · Aube',       energy: .32,  bg: '#07050c', glow: ['#9b6bd6', '#ff9f8a'], pal: ['#110b22', '#4a3878', '#b783cf', '#ffae9e', '#fff0e8'] },
   };
-  const J = JOURS[window.JOUR] || JOURS.lundi, E = J.energy;
+  const NOMS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const fete = document.getElementById('stage').classList.contains('bday');
+  const JOUR = window.JOUR || (fete ? 'anniv' : NOMS[new Date((window.TODAY || '') + 'T12:00:00').getDay()] || 'lundi');
+  const J = JOURS[JOUR] || JOURS.lundi, E = J.energy;
   const PAL = J.pal.map(hex);
   const pal = (t) => {
     t = clamp(t) * (PAL.length - 1); const i = Math.min(PAL.length - 2, Math.floor(t)), f = t - i, a = PAL[i], b = PAL[i + 1];
@@ -87,7 +91,7 @@
   const glow = (x, y, r, col, al) => { const gr = bx.createRadialGradient(x, y, 0, x, y, r); const c = hex(col); gr.addColorStop(0, `rgba(${c},${al})`); gr.addColorStop(1, `rgba(${c},0)`); bx.fillStyle = gr; bx.fillRect(0, 0, W, H); };
   glow(1500, 420, 1100, J.glow[0], .30 + .12 * E);
   glow(700, 1000, 900, J.glow[1], .18 + .08 * E);
-  const seed = { lundi: 11, mardi: 23, mercredi: 37, jeudi: 41, vendredi: 53, samedi: 67, dimanche: 79 }[window.JOUR] || 11;
+  const seed = { lundi: 11, mardi: 23, mercredi: 37, jeudi: 41, vendredi: 53, samedi: 67, dimanche: 79 }[JOUR] || 89;
   bx.drawImage(couche(rubans(seed, 2, true), 26), 0, 0);
   bx.drawImage(couche(rubans(seed + 7, E > .6 ? 3 : 2, false), 0), 0, 0);
   // zone du grand titre plus sombre pour garder le doré lisible
@@ -97,53 +101,70 @@
   bx.fillStyle = v2; bx.fillRect(0, 0, W, H);
 
   // ---------- verre liquide ----------
+  // Modèle : chaque carte est une plaque de verre épaisse aux bords bombés (profil « squircle »).
+  // - au centre : on voit le fond à travers, légèrement dépoli et plus saturé ;
+  // - sur le bord bombé : la lumière est déviée (effet lentille), le fond y reste net et se courbe ;
+  // - éclairage 3D du bord : reflet vif côté lumière (haut gauche), contre-reflet en bas à droite,
+  //   effet Fresnel (le bord s'éclaircit quand il est vu de biais) et fine arête claire ;
+  // - teinte adaptative : le verre ne s'assombrit que là où le fond est clair, pour garder le texte lisible.
   const stage = document.getElementById('stage');
-  const cards = [...stage.querySelectorAll('.w')].map((el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: 30 }));
-  // version floutée et saturée de ce qu'il y a derrière le verre
-  const fr = document.createElement('canvas'); fr.width = W; fr.height = H;
-  const fx = fr.getContext('2d'); fx.filter = 'blur(18px) saturate(1.6)'; fx.drawImage(bg, 0, 0);
-  const B = fx.getImageData(0, 0, W, H).data;
-  // ombres portées douces sous chaque carte
-  for (const c of cards) {
-    bx.save(); bx.shadowColor = 'rgba(0,0,0,.55)'; bx.shadowBlur = 60; bx.shadowOffsetY = 24; bx.fillStyle = '#000';
-    bx.beginPath(); bx.roundRect(c.x + 10, c.y + 14, c.w - 20, c.h - 20, c.r); bx.fill(); bx.restore();
+  const plaques = [...stage.querySelectorAll('.w')].map((el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: 30, bez: 34 }));
+  const pill = stage.querySelector('.cap0');
+  if (pill) {
+    let x = 0, y = 0, e = pill; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    plaques.push({ x, y, w: pill.offsetWidth, h: pill.offsetHeight, r: pill.offsetHeight / 2, bez: 12 });
+  }
+  const copie = (filtre) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.filter = filtre; x.drawImage(bg, 0, 0); return x.getImageData(0, 0, W, H).data; };
+  const NET = copie('blur(1.2px) saturate(1.25)');      // ce que montre le bord bombé
+  const DEP = copie('blur(9px) saturate(1.7)');          // le centre, dépoli
+  // ombres portées douces (après les copies : l'ombre n'apparaît pas à travers le verre)
+  for (const c of plaques) {
+    bx.save(); bx.shadowColor = 'rgba(0,0,0,.5)'; bx.shadowBlur = c.bez > 20 ? 48 : 16; bx.shadowOffsetY = c.bez > 20 ? 20 : 6; bx.fillStyle = 'rgba(0,0,0,.6)';
+    bx.beginPath(); bx.roundRect(c.x + 6, c.y + 8, c.w - 12, c.h - 12, c.r); bx.fill(); bx.restore();
   }
   const out = bx.getImageData(0, 0, W, H), O = out.data;
-  const samp = (sx, sy, ch) => {
+  const samp = (A, sx, sy, ch) => {
     sx = clamp(sx, 0, W - 1.001); sy = clamp(sy, 0, H - 1.001);
-    const x0 = sx | 0, y0 = sy | 0, fx1 = sx - x0, fy1 = sy - y0, i = (y0 * W + x0) * 4 + ch;
-    return (B[i] * (1 - fx1) + B[i + 4] * fx1) * (1 - fy1) + (B[i + W * 4] * (1 - fx1) + B[i + W * 4 + 4] * fx1) * fy1;
+    const x0 = sx | 0, y0 = sy | 0, u = sx - x0, v = sy - y0, i = (y0 * W + x0) * 4 + ch;
+    return (A[i] * (1 - u) + A[i + 4] * u) * (1 - v) + (A[i + W * 4] * (1 - u) + A[i + W * 4 + 4] * u) * v;
   };
-  const LX = -0.55, LY = -0.83; // lumière venant du haut à gauche
-  const BEZ = 30, DISP = 46;
-  for (const c of cards) {
-    const cx = c.x + c.w / 2, cy = c.y + c.h / 2, hx = c.w / 2 - c.r, hy = c.h / 2 - c.r;
-    for (let y = c.y - 1; y <= c.y + c.h + 1; y++) for (let x = c.x - 1; x <= c.x + c.w + 1; x++) {
-      // distance signée au bord du rectangle arrondi (négative à l'intérieur)
+  const norm = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+  const L1 = norm(-0.5, -0.8, 0.9), L2 = norm(0.55, 0.75, 0.9);
+  const H1 = norm(L1[0], L1[1], L1[2] + 1), H2 = norm(L2[0], L2[1], L2[2] + 1);
+  for (const c of plaques) {
+    const cx = c.x + c.w / 2, cy = c.y + c.h / 2, hx = c.w / 2 - c.r, hy = c.h / 2 - c.r, BEZ = c.bez, DISP = BEZ * 1.25;
+    for (let y = Math.floor(c.y) - 1; y <= c.y + c.h + 1; y++) for (let x = Math.floor(c.x) - 1; x <= c.x + c.w + 1; x++) {
       const px = x + .5 - cx, py = y + .5 - cy, qx = Math.abs(px) - hx, qy = Math.abs(py) - hy;
-      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
-      const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - c.r;
+      const sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - c.r;
       if (sd > 0.5) continue;
-      // normale vers l'extérieur
       let nx, ny;
       if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
       else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
-      const dIn = -sd, t = clamp(dIn / BEZ);
-      // lentille : près du bord, la lumière est tirée vers l'intérieur (bord bombé)
-      const k = (1 - t) ** 2.4 * DISP;
-      const rr = samp(x - nx * k * 1.08, y - ny * k * 1.08, 0), gg = samp(x - nx * k, y - ny * k, 1), bb = samp(x - nx * k * 0.92, y - ny * k * 0.92, 2);
-      // teinte sombre (lisibilité du texte blanc) + léger voile clair en haut
+      const dIn = Math.max(0, -sd), t = clamp(dIn / BEZ), u = 1 - t;
+      // pente du bord bombé : forte au bord, nulle au centre
+      const pente = Math.min(5, u * u * u / Math.pow(Math.max(1e-3, 1 - u * u * u * u), .75));
+      // effet lentille : le bord montre le fond juste à côté de la carte, comprimé et courbé
+      const k = DISP * Math.pow(u, 2.2);
+      const net = smooth(0.95, 0.15, t);            // 1 au bord (net), 0 au centre (dépoli)
+      const ch = (s, m) => samp(NET, x + nx * k * m, y + ny * k * m, s) * net + samp(DEP, x + nx * k * m * .4, y + ny * k * m * .4, s) * (1 - net);
+      let R = ch(0, 1.10), G = ch(1, 1.0), B = ch(2, 0.90);   // légère irisation sur le bord
+      // teinte adaptative (verre sombre façon mode sombre d'Apple)
+      // centre plus teinté (texte lisible), bord laissé clair (effet lentille visible)
+      const lum = (R * .3 + G * .55 + B * .15) / 255, m = clamp(.3 + .38 * lum + .22 * lum * lum, .3, .76) * (.45 + .55 * smooth(0, .7, t)), kk = 1 - m;
       const top = clamp(1 - (y - c.y) / c.h);
-      // teinte adaptative : plus c'est clair derrière, plus le verre s'assombrit (lisibilité garantie)
-      const lum = (rr * .3 + gg * .55 + bb * .15) / 255, m = clamp(.42 + .48 * lum, .42, .82), kk = 1 - m;
-      let R = rr * kk + 9 * m + 12 * top, G2 = gg * kk + 9 * m + 12 * top, Bb = bb * kk + 14 * m + 14 * top;
-      // reflets : arête éclairée côté lumière, contre-reflet en bas à droite, fin liseré partout
-      const lit = Math.max(0, -(nx * LX + ny * LY)), dark = Math.max(0, nx * LX + ny * LY);
-      const edge = Math.exp(-dIn / 1.6), band = Math.exp(-dIn / 7);
-      const spec = 210 * lit ** 2 * edge + 70 * lit ** 3 * band + 70 * dark ** 2 * edge + 36 * edge + 14 * (1 - t) * band;
-      R += spec; G2 += spec; Bb += spec;
+      R = R * kk + 8 * m + 10 * top; G = G * kk + 8 * m + 10 * top; B = B * kk + 12 * m + 12 * top;
+      // éclairage du bord
+      const N = norm(nx * pente, ny * pente, 1);
+      const s1 = Math.pow(Math.max(0, N[0] * H1[0] + N[1] * H1[1] + N[2] * H1[2]), 120);
+      const s2 = Math.pow(Math.max(0, N[0] * H2[0] + N[1] * H2[1] + N[2] * H2[2]), 120);
+      const fres = Math.pow(1 - N[2], 2.2);
+      const arete = Math.exp(-dIn / .8);
+      const lumiere = 255 * (1.05 * s1 + .55 * s2) + 95 * fres + 70 * arete;
+      // ombre interne très légère côté opposé à la lumière : donne l'épaisseur
+      const creux = Math.max(0, nx * L1[0] + ny * L1[1]) * Math.exp(-dIn / 10) * 18;
+      R += lumiere - creux; G += lumiere - creux; B += lumiere * .97 - creux;
       const al = clamp(0.5 - sd), p = (y * W + x) * 4;
-      O[p] = O[p] * (1 - al) + R * al; O[p + 1] = O[p + 1] * (1 - al) + G2 * al; O[p + 2] = O[p + 2] * (1 - al) + Bb * al;
+      O[p] = O[p] * (1 - al) + R * al; O[p + 1] = O[p + 1] * (1 - al) + G * al; O[p + 2] = O[p + 2] * (1 - al) + B * al;
     }
   }
   bx.putImageData(out, 0, 0);
@@ -151,7 +172,7 @@
   bg.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px';
   stage.insertBefore(bg, stage.firstChild);
   const css = document.createElement('style');
-  css.textContent = `#stage{background:#000!important}.w{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}`;
+  css.textContent = `#stage{background:#000!important}.w{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}.w{text-shadow:0 1px 3px rgba(0,0,0,.45)}.w .wt>span,.w .money .o,#kGraph .top .o,#kGraph .lg2,.stats span,.w .foot .cap,#kCal .lg{color:rgba(255,255,255,.78)!important}.w .sec{color:rgba(255,255,255,.62)!important}.w .empty,.w .pmore{color:rgba(255,255,255,.6)!important}.w ul.pl li.done .t{color:rgba(255,255,255,.5)!important}.w .mk{border-color:rgba(255,255,255,.6)!important}.cap0{background:none!important;border-color:transparent!important;backdrop-filter:none!important}`;
   document.head.appendChild(css);
   window.__FOND_OK = true;
 })();

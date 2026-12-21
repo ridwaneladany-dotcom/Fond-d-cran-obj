@@ -257,7 +257,8 @@ function run(cmd, args, timeoutMs) {
     const p = spawn(cmd, args, { windowsHide: true });
     let err = '';
     p.stderr.on('data', (c) => (err += c));
-    const t = setTimeout(() => { p.kill(); reject(new Error(`timeout: ${path.basename(cmd)}`)); }, timeoutMs);
+    // en cas de blocage : on arrête tout l'arbre de processus (sinon Edge garde son profil verrouillé)
+    const t = setTimeout(() => { try { spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true }); } catch { p.kill(); } reject(new Error(`timeout: ${path.basename(cmd)}`)); }, timeoutMs);
     p.on('error', (e) => { clearTimeout(t); reject(e); });
     p.on('exit', (code) => { clearTimeout(t); code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} code ${code}: ${err.slice(-400)}`)); });
   });
