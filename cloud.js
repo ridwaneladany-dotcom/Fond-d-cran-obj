@@ -42,12 +42,15 @@ module.exports = function cloud({ db, loadData, log }) {
       fs.mkdirSync(DIR, { recursive: true });
       copyDb(path.join(DIR, 'objectifs-derniere-version.db'));
       fs.writeFileSync(path.join(DIR, 'objectifs-derniere-version.json'), JSON.stringify(loadData(), null, 2));
-      if (!fs.existsSync(path.join(DIR, 'LISEZ-MOI.txt'))) fs.writeFileSync(path.join(DIR, 'LISEZ-MOI.txt'),
+      const lisezMoi = path.join(DIR, 'LISEZ-MOI.txt'), notice =
         "Sauvegardes de l'app Objectifs.\r\n\r\n" +
         "- objectifs-derniere-version.db : la base complete, mise a jour automatiquement.\r\n" +
         "- objectifs-derniere-version.json : les memes donnees, lisibles dans n'importe quel editeur.\r\n" +
         "- Hebdo\\ : une copie de la base + un recap lisible chaque dimanche soir.\r\n\r\n" +
-        "Pour restaurer sur un nouveau PC : reinstalle l'app, arrete-la, copie le fichier .db dans le dossier data\\ en le renommant objectifs.db, puis relance-la.\r\n");
+        "Pour restaurer sur un nouveau PC : reinstalle l'app, arrete-la, copie le fichier .db dans le dossier data\\ en le renommant objectifs.db, puis relance-la.\r\n" +
+        "Ensuite, dans l'app (Sauvegarde) : recolle le jeton du bot Telegram, cree une nouvelle cle de synchro, colle-la dans Cloudflare (secret SYNC_SECRET), puis reconnecte Cloudflare.\r\n" +
+        "A la reconnexion, ce que tu as fait sur Telegram depuis la sauvegarde est recupere : rien n'est ecrase.\r\n";
+      if (!fs.existsSync(lisezMoi) || fs.readFileSync(lisezMoi, 'utf8') !== notice) fs.writeFileSync(lisezMoi, notice);
       setS('od_last', new Date().toISOString());
       errors.onedrive = null;
       return true;

@@ -116,8 +116,14 @@ module.exports = function cfsync({ db, loadData, saveData, onRemoteChange, botLo
       setS('cf', { ...c, url: url.origin, connected: false });
       const h = await call('GET', '/health');
       if (!h.bot || h.bot.error) throw new Error('Le Worker répond, mais le jeton du bot ne marche pas : vérifie le secret BOT_TOKEN dans Cloudflare' + (h.bot && h.bot.error ? ` (${h.bot.error})` : ''));
-      // premier envoi : la version du PC fait foi (le bot Cloudflare était arrêté tant qu'il n'était pas connecté)
+      // si le cloud a déjà des données (reconnexion, ou PC restauré depuis une sauvegarde plus ancienne),
+      // on fusionne d'abord : rien de ce qui a été fait sur Telegram n'est écrasé.
+      // cf_base (gardé dans les sauvegardes) = dernière version commune ; sans elle, on additionne les deux.
       const r = await call('GET', '/sync?since=-1');
+      if (r.data && r.data.goal) {
+        const local = strip(loadData()), merged = merge(base(), local, r.data);
+        if (!same(merged, local)) { saveData(merged); onRemoteChange(); }
+      }
       setS('cf', { ...conf(), rev: r.rev || 0, connected: true });
       dirty = true;
       await push();
