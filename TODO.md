@@ -38,3 +38,10 @@ Tout passe par le bot, et chaque action est reprise dans l'app et sur le fond d'
 - [x] Projet poussé sur github.com/ridwaneladany-dotcom/Fond-d-cran-obj (sans tes données ni secrets)
 - [x] Déployé sur Cloudflare et connecté : le bot tourne chez Cloudflare, synchro PC ↔ Telegram vérifiée
 - [x] Épingle de la barre des tâches : les raccourcis portent l'identifiant de la fenêtre (`MSEdge.localhost_/`), donc icône 1M et nom Objectifs
+
+## 5. Finitions (décembre 2026)
+- [x] Champ « Objectif du jour » retiré (app, bot, récap, base)
+- [x] Sécurité : contrôle de l'hôte (anti DNS rebinding), en-têtes de sécurité, journal tournant, le serveur ne plante plus sur une erreur imprévue
+- [x] Fond d'écran : un fond par jour de la semaine (lundi Incandescence → dimanche Aube), fond Fête le jour de l'anniversaire
+- [x] Cartes du fond d'écran en verre liquide (lentille sur les bords, reflets 3D, teinte adaptative)
+- [x] App en verre liquide sur la vague du jour (lumière qui suit la souris), écran d'ouverture assorti
