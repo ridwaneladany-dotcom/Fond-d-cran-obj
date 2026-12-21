@@ -250,7 +250,18 @@ const BROWSER = [
 ].find((p) => fs.existsSync(p));
 
 const status = { lastRender: null, rendering: false, error: null };
-let renderTimer = null, renderAgain = false, lastRenderedDay = null;
+let renderTimer = null, renderAgain = false, lastRenderedDay = null, lastFail = 0, fails = 0;
+// profil Edge du rendu : un profil neuf à chaque fois, supprimé après
+// (un profil réutilisé peut rester verrouillé ou bloquer Edge en mode invisible, surtout au démarrage de Windows)
+const PROFILS = path.join(OUT, 'profils-rendu');
+function profilRendu() { return path.join(PROFILS, String(Date.now()) + Math.random().toString(36).slice(2, 6)); }
+// (fs.promises.rm et pas rmSync : rmSync ne supprime rien, sans erreur, sous un chemin avec « é » sous Windows)
+const effacer = (p) => fs.promises.rm(p, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+function nettoyerProfils() {
+  let ds = []; try { ds = fs.readdirSync(PROFILS); } catch {}
+  return Promise.all(ds.map((d) => effacer(path.join(PROFILS, d))));
+}
+for (const d of ['browser-profile', 'browser-profile-secours']) effacer(path.join(OUT, d));
 
 function run(cmd, args, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -258,7 +269,10 @@ function run(cmd, args, timeoutMs) {
     let err = '';
     p.stderr.on('data', (c) => (err += c));
     // en cas de blocage : on arrête tout l'arbre de processus (sinon Edge garde son profil verrouillé)
-    const t = setTimeout(() => { try { spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true }); } catch { p.kill(); } reject(new Error(`timeout: ${path.basename(cmd)}`)); }, timeoutMs);
+    const t = setTimeout(() => {
+      const fin = () => reject(new Error(`timeout: ${path.basename(cmd)}`));
+      try { const k = spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true }); k.on('exit', () => setTimeout(fin, 1500)); k.on('error', () => { p.kill(); fin(); }); } catch { p.kill(); fin(); }
+    }, timeoutMs);
     p.on('error', (e) => { clearTimeout(t); reject(e); });
     p.on('exit', (code) => { clearTimeout(t); code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} code ${code}: ${err.slice(-400)}`)); });
   });
@@ -267,6 +281,7 @@ function run(cmd, args, timeoutMs) {
 async function render() {
   if (status.rendering) { renderAgain = true; return; }
   status.rendering = true;
+  await nettoyerProfils(); // ceux des rendus précédents (Edge a fini de se fermer)
   try {
     if (!BROWSER) throw new Error('Edge/Chrome introuvable');
     const data = loadData();
@@ -276,11 +291,11 @@ async function render() {
     const htmlFile = path.join(OUT, 'wallpaper.html');
     fs.writeFileSync(htmlFile, tpl.replace('/*__DATA__*/', inject));
 
-    const png = path.join(OUT, `wallpaper-${Date.now()}.png`);
+    const png = path.join(OUT, `wallpaper-${Date.now()}.png`), profil = profilRendu();
     await run(BROWSER, [
       '--headless=new', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--force-device-scale-factor=1',
-      `--user-data-dir=${path.join(OUT, 'browser-profile')}`,
+      `--user-data-dir=${profil}`,
       `--window-size=${width},${height}`, '--virtual-time-budget=4000',
       `--screenshot=${png}`, pathToFileURL(htmlFile).href,
     ], 60000);
@@ -294,12 +309,15 @@ async function render() {
     status.lastRender = new Date().toISOString();
     status.error = null;
     lastRenderedDay = todayISO();
+    fails = 0;
     log("fond d'écran mis à jour");
     await renderFond(tpl, inject);
   } catch (e) {
     status.error = String(e.message || e);
-    log('ERREUR rendu:', status.error);
+    fails++; lastFail = Date.now();
+    log('ERREUR rendu:', status.error, `(nouvel essai automatique dans ${Math.min(10, 2 * fails)} min)`);
   } finally {
+    setTimeout(() => { if (!status.rendering) nettoyerProfils(); }, 5000); // laisse à Edge le temps de se fermer (jamais pendant un rendu)
     status.rendering = false;
     if (renderAgain) { renderAgain = false; render(); }
   }
@@ -314,7 +332,7 @@ async function renderFond(tpl, inject) {
     await run(BROWSER, [
       '--headless=new', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--force-device-scale-factor=1',
-      `--user-data-dir=${path.join(OUT, 'browser-profile')}`,
+      `--user-data-dir=${profilRendu()}`,
       '--window-size=1920,1080', '--virtual-time-budget=4000',
       `--screenshot=${png}`, pathToFileURL(htmlFile).href,
     ], 60000);
@@ -428,6 +446,10 @@ server.on('error', (e) => {
 server.listen(PORT, '127.0.0.1', () => {
   log(`prêt sur http://localhost:${PORT}`);
   backupOncePerDay();
-  render();
-  setInterval(() => { if (lastRenderedDay && lastRenderedDay !== todayISO() && !status.rendering) render(); }, 60 * 1000);
+  setTimeout(render, process.uptime() < 5 && require('os').uptime() < 600 ? 20000 : 0);
+  setInterval(() => {
+    if (status.rendering) return;
+    if (fails && Date.now() - lastFail >= Math.min(10, 2 * fails) * 60e3) return render();
+    if (lastRenderedDay && lastRenderedDay !== todayISO()) render();
+  }, 60 * 1000);
 });
